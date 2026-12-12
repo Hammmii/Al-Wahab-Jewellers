@@ -11,7 +11,7 @@ export function OrganizationJsonLd() {
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
-    image: `${siteConfig.url}/og.jpg`,
+    image: `${siteConfig.url}${siteConfig.shareImage}`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: siteConfig.address.street,
@@ -23,7 +23,7 @@ export function OrganizationJsonLd() {
     <script
       type="application/ld+json"
       // Schema is built from static, trusted config — safe to inline.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   )
 }
@@ -51,10 +51,11 @@ export function ProductJsonLd({
     description: description ?? undefined,
     url: `${siteConfig.url}/collections/${slug}`,
     image: imageUrls.length ? imageUrls : undefined,
-    offers: price
+    offers: price != null
       ? {
           '@type': 'Offer',
           priceCurrency: 'PKR',
+          url: `${siteConfig.url}/collections/${slug}`,
           price,
           availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         }
@@ -63,7 +64,7 @@ export function ProductJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   )
 }

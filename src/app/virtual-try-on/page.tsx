@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/public-metadata'
 import { Section } from '@/components/common'
 import { PreviewComposer } from '@/components/try-on/preview-composer'
 import {
@@ -8,11 +8,11 @@ import {
   TryOnRealCta,
 } from '@/components/try-on/try-on-copy'
 
-export const metadata: Metadata = {
-  title: 'Preview Studio — Virtual Try-On',
-  description:
-    'Preview how a ring, necklace, bracelet, or earrings might look. An honest visualisation tool — and a real try-on in our Multan showroom.',
-}
+export const metadata = publicMetadata(
+  '/virtual-try-on',
+  'Jewellery Preview Studio',
+  'Preview the placement of a ring, bracelet, necklace or earrings on your own device and contact the shop for a quote.',
+)
 
 export default function VirtualTryOnPage() {
   return (

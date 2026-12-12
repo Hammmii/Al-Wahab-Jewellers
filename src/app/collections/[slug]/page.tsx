@@ -24,7 +24,8 @@ export async function generateMetadata({
   const product = await loadProduct(slug)
   if (!product) {
     return {
-      title: `Not found — ${siteConfig.name}`,
+      title: 'Piece unavailable',
+      robots: { index: false, follow: true },
       description: siteConfig.description,
     }
   }
@@ -35,6 +36,7 @@ export async function generateMetadata({
 
   return {
     title: product.name,
+    alternates: { canonical: `/collections/${product.slug}` },
     description: product.description ?? siteConfig.description,
     openGraph: {
       title: product.name,

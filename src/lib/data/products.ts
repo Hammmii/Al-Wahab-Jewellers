@@ -158,6 +158,19 @@ function toWebsearchPrefixTerm(term: string): string {
     .join(' ')
 }
 
+/** Public product paths for the sitemap. */
+export async function getActiveProductSlugs(): Promise<string[]> {
+  const supabase = await createClient()
+  if (!supabase) return []
+
+  const { data, error } = await supabase.from('products').select('slug').eq('is_active', true)
+  if (error) {
+    logQueryError('getActiveProductSlugs', error)
+    return []
+  }
+  return (data ?? []).map(product => product.slug)
+}
+
 /** All active products, newest first. */
 export async function getProducts(): Promise<Product[]> {
   return (await getCatalogue()) ?? []

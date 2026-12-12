@@ -6,7 +6,6 @@ import { siteConfig } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/toaster";
-import { GoldRateProvider } from "@/context/GoldRateContext";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import { getLangFromCookie } from "@/lib/i18n/lang-cookie";
@@ -59,7 +58,7 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [
       {
-        url: "/Necklace.jpg",
+        url: siteConfig.shareImage,
         alt: `${siteConfig.name} — handcrafted gold jewellery`,
       },
     ],
@@ -69,7 +68,7 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     images: {
-      url: "/Necklace.jpg",
+      url: siteConfig.shareImage,
       alt: `${siteConfig.name} — handcrafted gold jewellery`,
     },
   },
@@ -99,14 +98,12 @@ export default async function RootLayout({
         )}
       >
         <LanguageProvider initialLang={lang}>
-          <GoldRateProvider>
-            <div className="relative flex min-h-screen flex-col">
-              <Header />
-              <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
-              <Footer />
-            </div>
-            <Toaster />
-          </GoldRateProvider>
+          <div className="relative flex min-h-screen flex-col">
+            <Header />
+            <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
+            <Footer />
+          </div>
+          <Toaster />
         </LanguageProvider>
       </body>
     </html>

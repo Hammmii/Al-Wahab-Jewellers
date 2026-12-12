@@ -1,8 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getAdminUser } from '@/lib/auth/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
 import { AdminShell } from '@/components/admin/shell'
 import { IconCertificate } from '@/components/icons'
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // When Supabase isn't configured yet, show a friendly "not available" state

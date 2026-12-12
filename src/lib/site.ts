@@ -5,10 +5,11 @@
 export const siteConfig = {
   name: 'Al-Wahab Jewellers',
   /** Filled in at launch with the real domain. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:9002',
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:9002').replace(/\/+$/, ''),
   description:
     'A family-run gold atelier in Multan’s Sarafa Bazar. Genuine gold, hand-finished jewellery, and bespoke commissions.',
   locale: 'en_PK',
+  shareImage: '/Necklace.jpg',
   address: {
     street: 'Sarafa Bazar, Shop #2',
     city: 'Multan',

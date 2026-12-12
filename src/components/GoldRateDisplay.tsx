@@ -1,7 +1,7 @@
 'use client'
 
 import { RefreshCw, ChevronDown } from 'lucide-react'
-import { useGoldRates } from '@/context/GoldRateContext'
+import { GoldRateProvider, useGoldRates } from '@/context/GoldRateContext'
 import { KARATS, rateFor, type GoldRate } from '@/lib/gold-rates'
 import { formatPKR } from '@/lib/format'
 import { useLang } from '@/lib/i18n/language-context'
@@ -24,7 +24,15 @@ type Props = {
   className?: string
 }
 
-export default function GoldRateDisplay({ variant = 'default', className }: Props) {
+export default function GoldRateDisplay(props: Props) {
+  return (
+    <GoldRateProvider>
+      <GoldRates {...props} />
+    </GoldRateProvider>
+  )
+}
+
+function GoldRates({ variant = 'default', className }: Props) {
   const { rates, isLoading, refresh } = useGoldRates()
   const { t, rtl } = useLang()
   const published = KARATS.map((k) => rateFor(rates, k)).filter(

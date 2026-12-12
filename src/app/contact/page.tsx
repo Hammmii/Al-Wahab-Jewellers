@@ -1,13 +1,13 @@
-import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/public-metadata'
 import { Section } from '@/components/common'
 import { ContactForm } from '@/components/contact/contact-form'
 import { ContactHeading, ContactSidebar } from '@/components/contact/contact-sidebar'
 
-export const metadata: Metadata = {
-  title: 'Contact — Al-Wahab Jewellers',
-  description:
-    'Visit us at Sarafa Bazar, Shop 2, Multan, or send us a message.',
-}
+export const metadata = publicMetadata(
+  '/contact',
+  'Contact Al-Wahab Jewellers',
+  'Find phone numbers, WhatsApp and directions to Al-Wahab Jewellers at Shop 2 in Multan’s Sarafa Bazar.',
+)
 
 export default function ContactPage() {
   return (

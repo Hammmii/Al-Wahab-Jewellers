@@ -1,14 +1,14 @@
-import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/public-metadata'
 import { Section } from '@/components/common'
 import { BriefWizard } from '@/components/custom-design/brief-wizard'
 import { CustomBriefHeading } from '@/components/custom-design/custom-copy'
 import { CustomHero, CustomProcess, CustomPricing, CustomFaq } from '@/components/custom-design/custom-copy'
 
-export const metadata: Metadata = {
-  title: 'Bespoke — Custom Gold Design',
-  description:
-    'Commission a one-of-a-kind piece of gold jewellery, made by hand to your vision by our craftsmen in Multan’s Sarafa Bazar.',
-}
+export const metadata = publicMetadata(
+  '/custom-design',
+  'Custom Gold Jewellery',
+  'Share a design brief with our Multan goldsmiths for a ring, necklace or other piece made to order.',
+)
 
 export default function CustomDesignPage() {
   return (

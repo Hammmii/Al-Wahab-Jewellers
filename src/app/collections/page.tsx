@@ -1,3 +1,6 @@
+import { cache } from 'react'
+import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/public-metadata'
 import { Section } from '@/components/common'
 import { ProductGrid } from '@/components/collections/product-grid'
 import { getCatalogue, getProductsByCategory, searchProducts } from '@/lib/data/products'
@@ -12,17 +15,38 @@ const CATS_FALLBACK: Category[] = [
   { id: 'earrings', name: 'Earrings', slug: 'earrings', description: null, position: 3 },
 ]
 
+const loadCategories = cache(getCategories)
+
+type CollectionParams = Promise<{ category?: string; search?: string }>
+
+export async function generateMetadata({ searchParams }: { searchParams?: CollectionParams }): Promise<Metadata> {
+  const params = await searchParams
+  const searched = typeof params?.search === 'string' && params.search.trim().length > 0
+  const slug = typeof params?.category === 'string' ? params.category.toLowerCase() : 'all'
+  const category = !searched && slug !== 'all'
+    ? (await loadCategories()).find(c => c.slug === slug)
+    : undefined
+
+  const path = category ? `/collections?category=${encodeURIComponent(category.slug)}` : '/collections'
+  const metadata = publicMetadata(
+    path,
+    category ? category.name : 'Jewellery Collections',
+    category ? `Browse the ${category.name.toLowerCase()} collection at Al-Wahab Jewellers in Multan.` : 'Browse gold rings, necklaces, bracelets and earrings from Al-Wahab Jewellers in Multan.',
+  )
+  return searched ? { ...metadata, robots: { index: false, follow: true } } : metadata
+}
+
 export default async function CollectionsPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ category?: string; search?: string }>
+  searchParams?: CollectionParams
 }) {
   const params = await searchParams
   const activeCategory = typeof params?.category === 'string' ? params.category.toLowerCase() : 'all'
   const searchQuery = typeof params?.search === 'string' ? params.search.trim().slice(0, 150) : ''
 
   const [categories, products] = await Promise.all([
-    getCategories().then((c) => (c.length ? c : CATS_FALLBACK)),
+    loadCategories().then((c) => (c.length ? c : CATS_FALLBACK)),
     searchQuery
       ? searchProducts(searchQuery)
       : activeCategory === 'all'
