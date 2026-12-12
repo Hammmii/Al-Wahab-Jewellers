@@ -28,7 +28,7 @@ The visual system pairs Bodoni Moda and Jost with Gulzar and Noto Naskh Arabic. 
 ## Before launch
 
 - The configured development Supabase hostname did not resolve during testing. Verify the live catalogue, storage, role policies, admin mutations, mail delivery, price checks and both checkout methods in a connected staging environment. No live data was changed.
-- The order function recalculates the total under a database lock. A concurrent price edit between the API check and that lock could still change the total. Compare the expected unit price inside the database transaction to close this gap.
+- The order function recalculates the total under a database lock. A concurrent price edit between the API check and that lock could still change the total. Migration 0004 compares the expected unit price inside the database transaction. Apply and verify it in staging before relying on this guarantee in production.
 - Product saves span multiple writes. Check partial failure handling on staging before bulk edits. Some admin detail and validation text remains in English.
 - The browser review used desktop Chrome at responsive widths. Verify touch gestures on physical phones, including iOS Safari, before launch.
 
@@ -61,3 +61,11 @@ Vercel deployment `dpl_6d5euoL6QrhZnMMd5EmRjWLarhG4` was promoted and the produc
 - **Typography and colour.** Use the existing display and body typefaces for English and Urdu. Use gold for primary actions, selection and focus. Use spacing and simple dividers to group content. Product cards earn their surface by grouping the photo, facts and actions for one piece.
 - **Motion.** Let the hero settle once. Give menus, dialogs, and selections brief feedback. Keep copy and controls available immediately with reduced motion. Profile new scroll or animation work on mobile before adding it to a shopping path.
 - **Review workflow.** Use Frontend Skill for the brief, Impeccable and Baseline UI for critique, shadcn and React Best Practices for implementation, and Web Design Guidelines plus Playwright for verification. Reserve Oil UI for comparing distinct directions. Review English and Urdu, keyboard focus, reduced motion and the checkout error states before promotion.
+
+
+## Checkout follow-up
+
+- The order receipt shows the last confirmed order in the current tab. A fresh visit without a receipt offers recovery links. Tab storage and the in-memory fallback contain the order reference and payment method.
+- A stock conflict remains visible in checkout and offers a link back to the cart. Bank proof uploads share the 4 MB limit across browser and server and reuse an uploaded proof during retries in the same form.
+- Migration 0004 checks the expected price under the stock lock. It limits database order creation to the server role and retains compatibility with the previously published checkout. Isolated PostgreSQL checks covered rollback, stock, duplicate items and grants.
+- Chrome, with mocked API replies, verified receipt recovery, cash on delivery with browser storage denied, bank transfer including the upload limit and a final stock conflict. The bilingual axe scan covered nine public pages.

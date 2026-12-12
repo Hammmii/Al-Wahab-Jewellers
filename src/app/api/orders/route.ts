@@ -64,6 +64,7 @@ export async function POST(request: NextRequest) {
     product_id: item.productId,
     variant_id: item.variantId,
     quantity: item.quantity,
+    expected_price: item.expectedPrice,
   })) as unknown as Json
 
   const { data: orderId, error: rpcError } = await adminClient.rpc('create_order', {
@@ -81,6 +82,11 @@ export async function POST(request: NextRequest) {
 
   if (rpcError) {
     const msg = rpcError.message ?? ''
+    if (msg === 'price_changed') {
+      const refreshed = await checkPrices(serverClient, data.items)
+      if (refreshed) return refreshed
+      return NextResponse.json({ success: false, error: 'price_check_failed' }, { status: 409 })
+    }
     if (msg.includes('variant_not_found')) {
       return NextResponse.json(
         {
