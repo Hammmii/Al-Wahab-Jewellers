@@ -289,3 +289,18 @@ Use them for non-trivial decisions and before shipping code.
 - [ ] User input is validated with Zod before use.
 - [ ] No secrets are logged or rendered.
 - [ ] No fake data is surfaced to customers.
+
+## Browser performance and search visibility
+
+- Use Chrome DevTools MCP for performance traces and rendered page inspection. Use Playwright to verify interactions at phone and laptop widths in English and Urdu. Record repeatable lab results separately from real-user data. A single trace cannot establish field INP or a sustained frame rate.
+- Prefer transform and opacity for motion. Avoid animating layout dimensions or position and avoid costly filters on large surfaces. Respect reduced motion and reserve space for dynamic content.
+- Render primary content and semantic structure in the initial HTML. Keep decorative effects independent of text visibility and controls.
+- Reserve media space with intrinsic dimensions or a stable aspect ratio. Prioritize the single likely LCP image per page, lazy-load below-the-fold imagery, and use `font-display: swap`.
+- Give public pages distinct titles, descriptions, canonical URLs and share metadata. Keep private and transactional routes out of search results. List only intended canonical URLs in the sitemap and use real update dates when available. Add relevant JSON-LD for verified shop or product details and check that its images resolve.
+
+## Delegation for larger storefront changes
+
+- The main thread owns the brief, integration, tests, commits, and deployment decisions. Keep routine edits and follow-up checks in the main thread.
+- Use a UI specialist for new visual directions, typography, responsive layout, or motion. Apply the storefront design brief and verify rendered English and Urdu states.
+- Use a performance and SEO auditor for Chrome traces, Lighthouse, crawlability, and structured data. Return evidence, the priority of each finding, and the affected route or file.
+- Use a read-only repository explorer for broader changes that need a map of existing patterns. Use the lighter available model or reasoning setting for inventory work when the session supports it.
