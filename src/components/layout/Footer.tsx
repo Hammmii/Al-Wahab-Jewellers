@@ -1,36 +1,27 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { Container } from '@/components/common'
 import { IconLocation } from '@/components/icons'
 import { useT } from '@/lib/i18n/language-context'
 import { siteConfig } from '@/lib/site'
 import { phoneE164, formatPhoneDisplay } from '@/lib/format'
-import type { TKey } from '@/lib/i18n/translations'
-
-const NAV: { href: string; labelKey: TKey }[] = [
-  { href: '/', labelKey: 'nav.home' },
-  { href: '/collections', labelKey: 'nav.collections' },
-  { href: '/custom-design', labelKey: 'nav.customDesign' },
-  { href: '/virtual-try-on', labelKey: 'nav.tryOn' },
-  { href: '/about', labelKey: 'nav.about' },
-  { href: '/contact', labelKey: 'nav.contact' },
-]
+import { navLinks } from './navigation'
+import { Brand } from './brand'
 
 export function Footer() {
   const t = useT()
+  const pathname = usePathname()
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return null
 
   return (
     <footer className="border-t border-border bg-card/40">
       <Container className="py-12">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {/* Brand */}
-          <div>
-            <Link href="/" className="flex items-center gap-2.5">
-              <BrandMark className="h-9 w-9" />
-              <span className="font-headline text-xl font-semibold text-primary">Al-Wahab</span>
-              <span className="font-urdu text-2xl text-gold-shimmer">الوَہاب جیولرز</span>
-            </Link>
+          <div className="md:col-span-2 lg:col-span-1">
+            <Brand />
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
               {t('footer.tagline')}
             </p>
@@ -39,10 +30,10 @@ export function Footer() {
           {/* Quick links */}
           <div>
             <h3 className="font-headline text-sm uppercase tracking-luxury text-primary/80">{t('footer.explore')}</h3>
-            <ul className="mt-4 grid grid-cols-2 gap-2">
-              {NAV.map((link) => (
+            <ul className="mt-2 grid grid-cols-2 gap-x-3">
+              {navLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                  <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-primary">
                     {t(link.labelKey)}
                   </Link>
                 </li>
@@ -56,13 +47,12 @@ export function Footer() {
             <div className="mt-4 flex items-start gap-3 text-sm text-muted-foreground">
               <IconLocation className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div>
-                <p>{siteConfig.address.street}</p>
-                <p>{siteConfig.address.city}, {siteConfig.address.country}</p>
+                <p>{t('trust.location')}</p>
                 <div className="mt-2 space-y-1">
                   {siteConfig.contacts.map((contact) => (
-                    <p key={contact.phone} className="flex items-center justify-between gap-3">
+                    <p key={contact.phone} className="flex flex-wrap items-center justify-between gap-x-3">
                       <span className="text-muted-foreground">{contact.name}</span>
-                      <a href={`tel:${phoneE164(contact.phone)}`} dir="ltr" className="text-primary hover:underline">
+                      <a href={`tel:${phoneE164(contact.phone)}`} dir="ltr" className="inline-flex min-h-9 items-center text-primary hover:underline">
                         {formatPhoneDisplay(contact.phone)}
                       </a>
                     </p>
@@ -70,7 +60,7 @@ export function Footer() {
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground/70">
+            <p className="mt-4 text-xs text-muted-foreground">
               {t('footer.enquire')}{' '}
               <Link href="/contact" className="underline hover:text-primary">{t('nav.contact')}</Link>
             </p>
@@ -79,27 +69,11 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center gap-2 border-t border-border pt-6 text-center text-xs text-muted-foreground">
           <p>© {new Date().getFullYear()} Al-Wahab Jewellers. {t('footer.rights')}</p>
-          <Link href="/admin/login" className="text-muted-foreground/50 underline-offset-2 hover:text-primary hover:underline">
+          <Link href="/admin/login" className="text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
             {t('admin.portal')}
           </Link>
         </div>
       </Container>
     </footer>
-  )
-}
-
-function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} fill="none" aria-hidden="true">
-      <path
-        d="M50,2.5 L78.5,21.5 L97.5,50 L78.5,78.5 L50,97.5 L21.5,78.5 L2.5,50 L21.5,21.5 Z"
-        stroke="hsl(var(--primary))"
-        strokeWidth="2.5"
-      />
-      <path d="M50,2.5 L50,97.5 M2.5,50 L97.5,50" stroke="hsl(var(--primary))" strokeWidth="1.25" opacity="0.5" />
-      <text x="50" y="60" textAnchor="middle" fontFamily="var(--font-headline), serif" fontSize="34" fill="hsl(var(--primary))">
-        AW
-      </text>
-    </svg>
   )
 }

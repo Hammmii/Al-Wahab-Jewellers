@@ -1,3 +1,6 @@
+import { cache } from 'react'
+import { getLangFromCookie } from '@/lib/i18n/lang-cookie'
+import { translations } from '@/lib/i18n/translations'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Button } from '@/components/ui/button'
@@ -10,13 +13,15 @@ import { fromPrice } from '@/lib/domain'
 import { siteConfig } from '@/lib/site'
 import { IconRing } from '@/components/icons'
 
+const loadProduct = cache(getProductBySlug)
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const product = await loadProduct(slug)
   if (!product) {
     return {
       title: `Not found — ${siteConfig.name}`,
@@ -52,19 +57,20 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const product = await loadProduct(slug)
 
   if (!product) {
+    const lang = await getLangFromCookie()
     return (
-      <Section>
+      <Section spacing="tight" container={false}>
         <Container>
           <EmptyState
             icon={<IconRing className="h-10 w-10" />}
-            title="Piece not found"
-            description="This piece isn't available. It may have moved or sold."
+            title={translations['product.notFound'][lang]}
+            description={translations['product.notFoundDesc'][lang]}
             action={
               <Button asChild>
-                <Link href="/collections">Back to Collection</Link>
+                <Link href="/collections">{translations['product.backToCollection'][lang]}</Link>
               </Button>
             }
           />
@@ -76,20 +82,16 @@ export default async function ProductDetailPage({
   const price = fromPrice(product)
 
   return (
-    <Section>
+    <Section spacing="tight" container={false}>
       <ProductJsonLd
         name={product.name}
         description={product.description}
         slug={product.slug}
+        inStock={product.variants.some(v => v.stock > 0)}
         price={price}
         imageUrls={product.images.map((i) => publicImageUrl(i.storagePath)).filter(Boolean)}
       />
       <Container>
-        <nav className="mb-6 text-sm text-muted-foreground">
-          <Link href="/collections" className="hover:text-primary">Collection</Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">{product.name}</span>
-        </nav>
         <ProductDetail product={product} />
       </Container>
     </Section>

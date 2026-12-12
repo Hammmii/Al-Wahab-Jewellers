@@ -1,3 +1,6 @@
+'use client'
+
+import { useT } from '@/lib/i18n/language-context'
 import { cn } from '@/lib/utils'
 import { formatPKR, formatPKRCompact } from '@/lib/format'
 
@@ -25,14 +28,15 @@ export function Price({
   size?: keyof typeof SIZES
   className?: string
 }) {
+  const t = useT()
   const text = compact ? formatPKRCompact(amount) : formatPKR(amount)
 
   return (
     <span className={cn('font-medium tabular-nums text-foreground', SIZES[size], className)}>
       {from ? (
-        <span className="mr-1.5 text-[0.7em] font-normal text-muted-foreground">From</span>
+        <span className="me-1.5 text-[0.7em] font-normal text-muted-foreground">{t('product.from')}</span>
       ) : null}
-      {text}
+      <bdi dir="ltr">{text}</bdi>
     </span>
   )
 }

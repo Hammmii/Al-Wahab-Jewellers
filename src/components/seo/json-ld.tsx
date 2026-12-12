@@ -34,11 +34,13 @@ export function ProductJsonLd({
   description,
   slug,
   price,
+  inStock,
   imageUrls,
 }: {
   name: string
   description?: string | null
   slug: string
+  inStock: boolean
   price?: number | null
   imageUrls: string[]
 }) {
@@ -54,7 +56,7 @@ export function ProductJsonLd({
           '@type': 'Offer',
           priceCurrency: 'PKR',
           price,
-          availability: 'https://schema.org/InStock',
+          availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         }
       : undefined,
   }

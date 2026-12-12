@@ -3,44 +3,48 @@
 import { useLang } from '@/lib/i18n/language-context'
 import { cn } from '@/lib/utils'
 
-/**
- * Compact EN / اردو toggle. Sits in the header. Choice persists via the
- * LanguageProvider (localStorage) and flips the whole site to RTL Urdu.
- */
-export function LanguageToggle({ className }: { className?: string }) {
-  const { lang, setLang } = useLang()
+export function LanguageToggle({ className, expanded = false }: { className?: string; expanded?: boolean }) {
+  const { lang, setLang, toggle, rtl } = useLang()
 
   return (
-    <div
-      className={cn(
-        'inline-flex items-center rounded-full border border-border bg-card/60 p-0.5 text-xs font-medium',
-        className,
+    <>
+      {!expanded && (
+        <button
+          type="button"
+          lang={rtl ? 'en' : 'ur'}
+          aria-label={rtl ? 'Switch to English' : 'اردو منتخب کریں'}
+          onClick={toggle}
+          className="h-11 min-w-11 rounded-lg font-urduBody text-primary hover:bg-secondary sm:hidden"
+        >
+          {rtl ? 'EN' : 'اردو'}
+        </button>
       )}
-      role="group"
-      aria-label="Language"
-    >
-      <button
-        type="button"
-        onClick={() => setLang('en')}
-        aria-pressed={lang === 'en'}
+      <div
         className={cn(
-          'rounded-full px-2.5 py-1 transition-colors',
-          lang === 'en' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          'items-center rounded-full border border-border bg-card/60 p-0.5 text-sm font-medium',
+          expanded ? 'inline-flex' : 'hidden sm:inline-flex',
+          className,
         )}
+        role="group"
+        aria-label={rtl ? 'زبان' : 'Language'}
       >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => setLang('ur')}
-        aria-pressed={lang === 'ur'}
-        className={cn(
-          'rounded-full px-2.5 py-1 transition-colors',
-          lang === 'ur' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-        )}
-      >
-        اردو
-      </button>
-    </div>
+        {(['en', 'ur'] as const).map((locale) => (
+          <button
+            key={locale}
+            type="button"
+            lang={locale}
+            onClick={() => setLang(locale)}
+            aria-pressed={lang === locale}
+            className={cn(
+              'h-9 min-w-11 rounded-full px-2 transition-colors',
+              locale === 'ur' ? 'font-urduBody text-base' : 'font-body',
+              lang === locale ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {locale === 'en' ? 'EN' : 'اردو'}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }

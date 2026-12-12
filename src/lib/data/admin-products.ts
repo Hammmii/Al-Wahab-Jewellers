@@ -1,3 +1,4 @@
+import { getAdminUser } from '@/lib/auth/admin'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
 import type { Product, ProductImage, ProductVariant, MetalPurity } from '@/lib/domain'
@@ -121,6 +122,10 @@ async function attachVariantsAndImages(
   if (variantsError) logQueryError('attachVariants', variantsError)
   if (imagesError) logQueryError('attachImages', imagesError)
 
+  if (variantsError || imagesError || !variants || !images) {
+    throw new Error('Product details unavailable. Reload before editing.')
+  }
+
   const variantsByProduct = groupBy<RawVariant, string>(variants ?? [], (v) => v.product_id)
   const imagesByProduct = groupBy<RawImage, string>(images ?? [], (i) => i.product_id)
 
@@ -134,6 +139,7 @@ export async function adminGetProducts(): Promise<Product[]> {
     if (process.env.NODE_ENV !== "production") console.warn('[admin-products:adminGetProducts] Supabase not configured')
     return []
   }
+  if (!(await getAdminUser())?.isAdmin) return []
   const supabase = createAdminClient()
   if (!supabase) return []
 
@@ -156,6 +162,7 @@ export async function adminGetProduct(id: string): Promise<Product | null> {
     if (process.env.NODE_ENV !== "production") console.warn('[admin-products:adminGetProduct] Supabase not configured')
     return null
   }
+  if (!(await getAdminUser())?.isAdmin) return null
   const supabase = createAdminClient()
   if (!supabase) return null
 

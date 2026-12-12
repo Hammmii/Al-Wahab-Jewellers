@@ -1,71 +1,110 @@
 'use client'
 
+import { RefreshCw, ChevronDown } from 'lucide-react'
 import { useGoldRates } from '@/context/GoldRateContext'
-import { rateFor } from '@/lib/gold-rates'
-import { formatPKR, formatDate } from '@/lib/format'
-import { useT } from '@/lib/i18n/language-context'
+import { KARATS, rateFor, type GoldRate } from '@/lib/gold-rates'
+import { formatPKR } from '@/lib/format'
+import { useLang } from '@/lib/i18n/language-context'
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+const pakistanTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Karachi',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: true,
+})
 
 type Props = {
   variant?: 'default' | 'compact' | 'hero'
   className?: string
 }
 
-export default function GoldRateDisplay({ variant = 'default', className = '' }: Props) {
-  const { rates, lastUpdated, isLoading } = useGoldRates()
-  const t = useT()
-  const r24 = rateFor(rates, '24k')?.ratePerTola ?? null
-  const r22 = rateFor(rates, '22k')?.ratePerTola ?? null
-
-  const cell = (rate: number | null) =>
-    isLoading ? t('gold.loading') : rate == null ? t('gold.unavailable') : formatPKR(rate)
-
-  if (variant === 'hero') {
-    return (
-      <div className={`flex flex-col items-center justify-center space-y-2 ${className}`}>
-        <h2 className="font-headline text-2xl font-semibold text-primary md:text-3xl">
-          {t('gold.title')}
-        </h2>
-        <div className="flex flex-col gap-4 md:flex-row md:gap-8">
-          <div className="rounded-lg border border-primary/20 bg-card/30 px-6 py-3 backdrop-blur-sm">
-            <p className="text-sm text-white/70">24k {t('gold.perTola')}</p>
-            <p className="text-xl font-bold text-primary">{cell(r24)}</p>
-          </div>
-          <div className="rounded-lg border border-primary/20 bg-card/30 px-6 py-3 backdrop-blur-sm">
-            <p className="text-sm text-white/70">22k {t('gold.perTola')}</p>
-            <p className="text-xl font-bold text-primary">{cell(r22)}</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (variant === 'compact') {
-    return (
-      <div className={`flex flex-row gap-4 ${className}`}>
-        <div>
-          <span className="block text-xs text-muted-foreground">24k {t('gold.perTola')}</span>
-          <span className="font-medium text-primary">{cell(r24)}</span>
-        </div>
-        <div>
-          <span className="block text-xs text-muted-foreground">22k {t('gold.perTola')}</span>
-          <span className="font-medium text-primary">{cell(r22)}</span>
-        </div>
-      </div>
-    )
-  }
+export default function GoldRateDisplay({ variant = 'default', className }: Props) {
+  const { rates, isLoading, refresh } = useGoldRates()
+  const { t, rtl } = useLang()
+  const published = KARATS.map((k) => rateFor(rates, k)).filter(
+    (rate): rate is GoldRate => !!rate && rate.ratePerTola > 0,
+  )
+  const hero = variant === 'hero'
+  const refreshLabel = rtl ? 'ریٹ دوبارہ دیکھیں' : 'Refresh rates'
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      <div className="flex justify-between text-lg">
-        <span className="font-medium text-muted-foreground">24k {t('gold.perTola')}</span>
-        <span className="font-bold text-foreground">{cell(r24)}</span>
-      </div>
-      <div className="flex justify-between text-lg">
-        <span className="font-medium text-muted-foreground">22k {t('gold.perTola')}</span>
-        <span className="font-bold text-foreground">{cell(r22)}</span>
-      </div>
-      <div className="mt-2 text-right text-xs text-muted-foreground">
-        {lastUpdated ? `${t('gold.lastUpdated')}: ${formatDate(lastUpdated)}` : ''}
+    <div className={cn(hero && 'border-b border-border', className)}>
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-x-7 gap-y-2',
+          hero ? 'container justify-center py-3' : 'justify-between',
+        )}
+      >
+        {hero && <h2 className="font-headline text-xl">{t('gold.title')}</h2>}
+        {variant !== 'compact' &&
+          (published.length ? (
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              {published.slice(0, 2).map((rate) => (
+                <div key={rate.karat} className="text-sm">
+                  <bdi>{rate.karat.toUpperCase()}</bdi> {t('gold.perTola')}
+                  <bdi className="ms-2 font-medium text-primary">{formatPKR(rate.ratePerTola)}</bdi>
+                  <time dateTime={rate.effectiveAt} dir="ltr" className="block text-xs text-muted-foreground">
+                    {pakistanTime.format(new Date(rate.effectiveAt))} PKT
+                  </time>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <span role="status" className="text-sm text-muted-foreground">
+              {isLoading ? t('gold.loading') : t('gold.unavailable')}
+            </span>
+          ))}
+        {published.length || variant === 'compact' ? (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" className="px-2 text-primary">
+                {variant === 'compact' ? t('gold.title') : rtl ? 'تمام ریٹ' : 'All rates'} <ChevronDown />
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle className="pe-8 font-headline text-2xl">{t('gold.title')}</DialogTitle>
+              <DialogDescription>
+                {rtl
+                  ? 'ریٹ پاکستانی روپے میں ہیں۔ ہر زیور کی قیمت الگ مقرر ہوتی ہے۔'
+                  : 'Market rates in PKR. Each finished piece is priced separately.'}
+              </DialogDescription>
+              {!published.length && <p role="status">{isLoading ? t('gold.loading') : t('gold.unavailable')}</p>}
+              {published.map((rate) => (
+                <div key={rate.karat} className="border-t border-border pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <strong className="text-primary">{rate.karat.toUpperCase()}</strong>
+                    <time dateTime={rate.effectiveAt} dir="ltr" className="text-xs text-muted-foreground">
+                      {pakistanTime.format(new Date(rate.effectiveAt))} PKT
+                    </time>
+                  </div>
+                  <dl className="mt-2 flex flex-wrap justify-between gap-3 text-sm tabular-nums">
+                    {[rate.ratePerTola, rate.ratePer10g, rate.ratePerGram].map((value, i) => (
+                      <div key={i}>
+                        <dt className="text-muted-foreground">
+                          {(rtl ? ['تولہ', '۱۰ گرام', 'گرام'] : ['Tola', '10 g', '1 g'])[i]}
+                        </dt>
+                        <dd dir="ltr">{value > 0 ? formatPKR(value) : '—'}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+              <Button variant="outline" onClick={refresh} disabled={isLoading}>
+                <RefreshCw className={isLoading ? 'animate-spin' : ''} /> {refreshLabel}
+              </Button>
+            </DialogContent>
+          </Dialog>
+        ) : (
+          <Button variant="ghost" size="icon" aria-label={refreshLabel} disabled={isLoading} onClick={refresh}>
+            <RefreshCw className={isLoading ? 'animate-spin' : ''} />
+          </Button>
+        )}
       </div>
     </div>
   )

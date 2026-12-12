@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
-import { Container, Section } from '@/components/common'
+import { Section } from '@/components/common'
 import { PreviewComposer } from '@/components/try-on/preview-composer'
 import {
   TryOnHero,
   TryOnTrust,
-  TryOnComposerHeading,
   TryOnHonest,
   TryOnRealCta,
 } from '@/components/try-on/try-on-copy'
@@ -19,17 +18,12 @@ export default function VirtualTryOnPage() {
   return (
     <>
       <TryOnHero />
-      <TryOnTrust />
 
-      <Section>
-        <Container>
-          <TryOnComposerHeading />
-          <div className="mt-12">
-            <PreviewComposer />
-          </div>
-        </Container>
+      <Section spacing="tight">
+        <PreviewComposer emailEnabled={Boolean(process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL)} />
       </Section>
 
+      <TryOnTrust />
       <TryOnHonest />
       <TryOnRealCta />
     </>

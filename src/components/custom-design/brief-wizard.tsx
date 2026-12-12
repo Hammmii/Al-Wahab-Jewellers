@@ -1,12 +1,18 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { ShopContact } from '@/components/common/shop-contact'
+
+
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { z } from 'zod'
+import { useLang } from '@/lib/i18n/language-context'
+import { customDesignSchema } from '@/lib/validations'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { IconGift, IconPurity } from '@/components/icons'
+import { IconPurity } from '@/components/icons'
 
 const PIECE_TYPES = ['Ring', 'Engagement', 'Bridal set', 'Necklace', 'Pendant', 'Earrings', 'Bangles', 'Other']
 const OCCASIONS = ['Wedding', 'Engagement', 'Anniversary', 'Gift', 'Heirloom', 'Just for me']
@@ -26,87 +32,141 @@ const BUDGETS = [
   { id: '1m+', label: 'Rs 1M+', min: 1000000, max: null },
   { id: 'discuss', label: 'Prefer to discuss', min: null, max: null },
 ]
-const TIMELINES = ['Flexible · standard 6–8 weeks', 'Urgent · under 4 weeks', 'For a specific date']
+const TIMELINES = ['Flexible', 'Urgent', 'For a specific date']
 
-interface Brief {
-  pieceType: string
-  occasion: string
-  words: string
-  metal: string
-  gems: string[]
-  budget: string
-  timeline: string
-  sourcing: string
-  name: string
-  phone: string
-  city: string
-  email: string
-}
+const draftSchema = z.object({
+  pieceType: z.string(),
+  occasion: z.string(),
+  words: z.string().max(1400),
+  metal: z.string(),
+  gems: z.array(z.string()),
+  budget: z.string(),
+  timeline: z.string(),
+  date: z.string(),
+  sourcing: z.string(),
+  name: z.string(),
+  phone: z.string(),
+  city: z.string().max(80),
+  email: z.string(),
+})
+type Brief = z.infer<typeof draftSchema>
+
 const EMPTY: Brief = {
   pieceType: '', occasion: '', words: '', metal: '', gems: [],
-  budget: '', timeline: '', sourcing: '', name: '', phone: '', city: '', email: '',
+  budget: '', timeline: '', date: '', sourcing: '', name: '', phone: '', city: '', email: '',
 }
 const STORAGE_KEY = 'alwahab-brief'
 
-const STEPS = ['Vision', 'Details', 'Budget', 'Review'] as const
+const URDU: Record<string, string> = {
+  Ring: 'انگوٹھی', Engagement: 'منگنی', 'Bridal set': 'دلہن کا سیٹ', Necklace: 'ہار', Pendant: 'لاکٹ',
+  Earrings: 'بالیاں', Bangles: 'چوڑیاں', Other: 'دیگر', Wedding: 'شادی', Anniversary: 'سالگرہ',
+  Gift: 'تحفہ', Heirloom: 'خاندانی یادگار', 'Just for me': 'اپنے لیے',
+  '22K Yellow': '۲۲ قیراط زرد', '21K Yellow': '۲۱ قیراط زرد', '18K White': '۱۸ قیراط سفید',
+  'Rose Gold': 'گلابی سونا', 'Not sure — advise me': 'مشورہ دیں',
+  None: 'کوئی نہیں', Diamond: 'ہیرا', Emerald: 'زمرد', Ruby: 'یاقوت', Sapphire: 'نیلم',
+  'Kundan-Polki': 'کندن پولکی', Birthstone: 'پیدائشی پتھر', 'I have my own stones': 'میرے پاس پتھر ہیں',
+  'Under Rs 100K': 'ایک لاکھ سے کم', 'Rs 100K – 300K': 'ایک سے تین لاکھ', 'Rs 300K – 600K': 'تین سے چھ لاکھ',
+  'Rs 600K – 1M': 'چھ سے دس لاکھ', 'Rs 1M+': 'دس لاکھ یا زیادہ', 'Prefer to discuss': 'بات کر کے طے کریں',
+  Flexible: 'کوئی جلدی نہیں', Urgent: 'فوری', 'For a specific date': 'مخصوص تاریخ کے لیے',
+  'Buy gold from Al-Wahab at today’s rate': 'الوہاب سے سونا خریدیں', 'Exchange my old jewellery': 'پرانے زیور کا تبادلہ',
+}
 
 export function BriefWizard() {
-  const router = useRouter()
+  const { t, rtl } = useLang()
+  const translate = (v: string) => rtl ? URDU[v] ?? v : v
+  const steps = [t('custom.vision'), t('custom.details'), t('custom.budget'), t('custom.review')]
+  const progress = useRef<HTMLDivElement>(null)
+  const [failed, setFailed] = useState(false)
+  const [restored, setRestored] = useState(false)
+  const [invalid, setInvalid] = useState<string[]>([])
   const [step, setStep] = useState(0)
   const [brief, setBrief] = useState<Brief>(EMPTY)
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
   const [ref, setRef] = useState('')
 
-  // Autosave to localStorage so a half-finished brief survives a refresh.
+  // Autosave in this tab so a half-finished brief survives a refresh.
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY)
-      if (saved) setBrief({ ...EMPTY, ...JSON.parse(saved) })
+      if (saved) {
+        const parsed = draftSchema.safeParse({ ...EMPTY, ...JSON.parse(saved) })
+        if (parsed.success) setBrief(parsed.data)
+      }
     } catch {
       /* ignore */
     }
+    setRestored(true)
   }, [])
   useEffect(() => {
+    if (!restored || done) return
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(brief))
     } catch {
       /* ignore */
     }
-  }, [brief])
+  }, [brief, restored, done])
 
-  const set = (patch: Partial<Brief>) => setBrief((b) => ({ ...b, ...patch }))
-  const canNext = step === 0 ? !!brief.pieceType : step === 1 ? !!brief.metal : step === 2 ? !!brief.budget && !!brief.timeline : true
+  const set = (patch: Partial<Brief>) => {
+    setInvalid((fields) => fields.filter((field) => !(field in patch)))
+    setBrief((b) => ({ ...b, ...patch }))
+  }
+  const needsDate = brief.timeline === 'For a specific date'
+  const timeline = needsDate && brief.date ? brief.date : brief.timeline
+  const canNext = step === 0 ? !!brief.pieceType : step === 1 ? !!brief.metal : step === 2 ? !!brief.budget && TIMELINES.includes(brief.timeline) && (!needsDate || !!brief.date) : true
+
+  const goTo = (next: number) => {
+    setFailed(false)
+    setStep(next)
+    progress.current?.focus({ preventScroll: true })
+    progress.current?.scrollIntoView({ block: 'start' })
+  }
+  const budget = BUDGETS.find((b) => b.id === brief.budget)
 
   const submit = async () => {
-    setSubmitting(true)
     const payload = {
-      name: brief.name,
-      email: brief.email,
-      phone: brief.phone,
+      name: brief.name.trim(),
+      email: brief.email.trim(),
+      phone: brief.phone.trim(),
       jewelryType: brief.pieceType,
       goldType: brief.metal,
-      budget: BUDGETS.find((b) => b.id === brief.budget)?.max ?? '',
-      weight: '',
+      budget: budget?.max ?? undefined,
       description: [
+        `Budget: ${budget?.label}`,
         `Occasion: ${brief.occasion || '—'}`,
         `In their words: ${brief.words || '—'}`,
         `Gemstones: ${brief.gems.join(', ') || '—'}`,
-        `Timeline: ${brief.timeline}`,
+        `Timeline: ${timeline}`,
         `Metal sourcing: ${brief.sourcing || '—'}`,
         `City: ${brief.city}`,
       ].join('\n'),
     }
+    setFailed(false)
+    const parsed = customDesignSchema.safeParse(payload)
+    if (!parsed.success) {
+      const fields = parsed.error.issues.map((issue) => String(issue.path[0]))
+      setInvalid(fields)
+      document.getElementById('brief-' + fields[0])?.focus()
+      return
+    }
+    setInvalid([])
+    setSubmitting(true)
     try {
       const res = await fetch('/api/custom-design', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(parsed.data),
       })
       const data = await res.json().catch(() => ({}))
-      setRef(data.requestId ?? `AW-${Date.now().toString().slice(-6)}`)
+      if (!res.ok || !data.success) {
+        setFailed(true)
+        return
+      }
+      setRef(data.requestId ?? '')
       setDone(true)
       try { sessionStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+    } catch {
+      setFailed(true)
     } finally {
       setSubmitting(false)
     }
@@ -114,59 +174,54 @@ export function BriefWizard() {
 
   if (done) {
     return (
-      <div className="surface-card flex flex-col items-center rounded-xl p-10 text-center">
+      <div role="status" className="surface-card flex flex-col items-center rounded-xl p-6 text-center">
         <span className="text-primary"><IconPurity className="h-10 w-10" /></span>
-        <h3 className="mt-4 font-headline text-2xl text-foreground">Brief received</h3>
-        <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          Your reference is <span className="font-mono text-primary">{ref}</span>. Our master goldsmith will
-          review it and reply within 24 hours to arrange a consultation.
-        </p>
-        <p className="mt-4 max-w-md text-xs text-muted-foreground">
-          Prefer to talk now? Message us on WhatsApp and quote your reference.
-        </p>
-        <Button variant="outline" className="mt-6" onClick={() => router.push('/')}>Back to home</Button>
+        <h3 className="mt-4 font-headline text-2xl">{t('custom.briefReceived')}</h3>
+        <p className="mt-2 text-muted-foreground">{t('contact.sentDesc')}</p>
+        {ref && <p className="mt-3 break-all font-mono text-sm text-primary" dir="ltr">{ref}</p>}
+        <Button asChild variant="outline" className="mt-6"><Link href="/">{t('cta.backHome')}</Link></Button>
       </div>
     )
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      {/* Wizard */}
-      <div className="lg:col-span-2">
-        {/* Progress */}
-        <div className="mb-6 flex items-center gap-2">
-          {STEPS.map((label, i) => (
-            <div key={label} className="flex flex-1 items-center gap-2">
-              <div className="flex-1">
-                <div className="h-1 overflow-hidden rounded-full bg-border">
-                  <div
-                    className="h-full bg-primary transition-all duration-500"
-                    style={{ width: i <= step ? '100%' : '0%' }}
-                  />
-                </div>
-                <span className={cn('mt-1.5 block text-[11px] uppercase tracking-wide', i === step ? 'text-primary' : 'text-muted-foreground')}>
-                  {i + 1}. {label}
-                </span>
-              </div>
-            </div>
+    <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3">
+      <div className="min-w-0 lg:col-span-2">
+        <div ref={progress} tabIndex={-1} className="mb-4 grid scroll-mt-24 grid-cols-4 gap-2">
+          {steps.map((label, i) => (
+            <button
+              type="button"
+              key={i}
+              disabled={i >= step || submitting}
+              aria-current={i === step ? 'step' : undefined}
+              onClick={() => goTo(i)}
+              className={cn('min-h-11 border-t-2 text-start text-xs sm:text-sm',
+                i <= step ? 'border-primary text-primary' : 'border-border text-muted-foreground')}
+            >
+              {i + 1}. {label}
+            </button>
           ))}
         </div>
-
-        <div className="surface-card rounded-xl p-6 md:p-8">
+        <form noValidate className="surface-card rounded-xl p-4 md:p-8" onSubmit={(event) => {
+          event.preventDefault()
+          if (!canNext || submitting) return
+          if (step < 3) goTo(step + 1)
+          else void submit()
+        }}>
           {/* Step 1 — Vision */}
           {step === 0 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label>What are we creating?</Label>
+                <Label>{rtl ? 'آپ کیا بنوانا چاہتے ہیں؟' : 'What are we creating?'}</Label>
                 <Chips value={brief.pieceType} options={PIECE_TYPES} onPick={(v) => set({ pieceType: v })} />
               </div>
               <div>
-                <Label>Occasion</Label>
+                <Label>{rtl ? 'موقع' : 'Occasion'}</Label>
                 <Chips value={brief.occasion} options={OCCASIONS} onPick={(v) => set({ occasion: v })} />
               </div>
               <label className="block">
-                <Label>In your words (optional)</Label>
-                <Textarea rows={3} value={brief.words} onChange={(e) => set({ words: e.target.value })} placeholder="My grandmother's bangle, but with my initials…" />
+                <Label>{rtl ? 'اپنے الفاظ میں (اختیاری)' : 'In your words (optional)'}</Label>
+                <Textarea rows={3} value={brief.words} onChange={(e) => set({ words: e.target.value })} maxLength={1400} dir="auto" placeholder={rtl ? "مثلاً میری دادی کا کڑا، میرے نام کے ساتھ…" : "My grandmother’s bangle, with my initials…"} />
               </label>
             </div>
           ) : null}
@@ -175,27 +230,28 @@ export function BriefWizard() {
           {step === 1 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label>Metal &amp; karat</Label>
+                <Label>{rtl ? 'دھات اور قیراط' : 'Metal & karat'}</Label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {METALS.map((m) => (
                     <button
                       key={m.id}
                       type="button"
+                      aria-pressed={brief.metal === m.label}
                       onClick={() => set({ metal: m.label })}
                       className={cn(
                         'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-all',
                         brief.metal === m.label ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40',
                       )}
                     >
-                      <span className="h-4 w-4 rounded-full border border-border" style={{ background: m.swatch }} />
-                      {m.label}
+                      <span className="h-4 w-4 shrink-0 rounded-full border border-border" style={{ background: m.swatch }} />
+                      {translate(m.label)}
                     </button>
                   ))}
                 </div>
               </div>
               <div>
-                <Label>Gemstones (select any)</Label>
-                <MultiChips value={brief.gems} options={GEMS} onToggle={(v) => set({ gems: brief.gems.includes(v) ? brief.gems.filter((g) => g !== v) : [...brief.gems, v] })} />
+                <Label>{rtl ? 'پتھر منتخب کریں' : 'Gemstones (select any)'}</Label>
+                <MultiChips value={brief.gems} options={GEMS} onToggle={(v) => set({ gems: brief.gems.includes(v) ? brief.gems.filter((g) => g !== v) : v === 'None' ? [v] : [...brief.gems.filter((g) => g !== 'None'), v] })} />
               </div>
             </div>
           ) : null}
@@ -204,15 +260,19 @@ export function BriefWizard() {
           {step === 2 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label>Budget range</Label>
-                <Chips value={brief.budget} options={BUDGETS.map((b) => b.label)} onPick={(v) => set({ budget: BUDGETS.find((b) => b.label === v)?.id ?? '' })} />
+                <Label>{rtl ? 'بجٹ (روپے)' : 'Budget range'}</Label>
+                <Chips value={budget?.label ?? ''} options={BUDGETS.map((b) => b.label)} onPick={(v) => set({ budget: BUDGETS.find((b) => b.label === v)?.id ?? '' })} />
               </div>
               <div>
-                <Label>Timeline</Label>
+                <Label>{rtl ? 'وقت' : 'Timeline'}</Label>
                 <Chips value={brief.timeline} options={TIMELINES} onPick={(v) => set({ timeline: v })} />
+                {needsDate && (
+                  <Input type="date" className="mt-3 min-h-11 max-w-xs" required aria-label={rtl ? 'مطلوبہ تاریخ' : 'Preferred date'}
+                    value={brief.date} onChange={(e) => set({ date: e.target.value })} />
+                )}
               </div>
               <div>
-                <Label>Metal sourcing</Label>
+                <Label>{rtl ? 'سونا کہاں سے لیں گے؟' : 'Metal sourcing'}</Label>
                 <Chips
                   value={brief.sourcing}
                   options={['Buy gold from Al-Wahab at today’s rate', 'Exchange my old jewellery']}
@@ -225,47 +285,52 @@ export function BriefWizard() {
           {/* Step 4 — You */}
           {step === 3 ? (
             <div className="space-y-4 animate-fade-in-up">
-              <p className="text-sm text-muted-foreground">A few details and you’re done.</p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Name"><Input value={brief.name} onChange={(e) => set({ name: e.target.value })} /></FormField>
-                <FormField label="Phone / WhatsApp"><Input value={brief.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="0300 1234567" /></FormField>
-                <FormField label="City"><Input value={brief.city} onChange={(e) => set({ city: e.target.value })} /></FormField>
-                <FormField label="Email (optional)"><Input type="email" value={brief.email} onChange={(e) => set({ email: e.target.value })} /></FormField>
+                <FormField label={t('field.name')} error={invalid.includes('name') && (rtl ? '۲ سے ۸۰ حروف درج کریں۔' : 'Enter 2 to 80 characters.')}>
+                  <Input aria-invalid={invalid.includes('name')} id="brief-name" required autoComplete="name" maxLength={80} value={brief.name} onChange={(e) => set({ name: e.target.value })} />
+                </FormField>
+                <FormField label={t('field.phone')} error={invalid.includes('phone') && (rtl ? 'درست پاکستانی موبائل نمبر درج کریں۔' : 'Enter a Pakistani mobile number.')}>
+                  <Input aria-invalid={invalid.includes('phone')} id="brief-phone" required type="tel" dir="ltr" autoComplete="tel" value={brief.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="0300 1234567" />
+                </FormField>
+                <FormField label={t('field.email')} error={invalid.includes('email') && (rtl ? 'درست ای میل درج کریں۔' : 'Enter a valid email address.')}>
+                  <Input aria-invalid={invalid.includes('email')} id="brief-email" required type="email" dir="ltr" autoComplete="email" value={brief.email} onChange={(e) => set({ email: e.target.value })} />
+                </FormField>
+                <FormField label={rtl ? 'شہر (اختیاری)' : 'City (optional)'}>
+                  <Input autoComplete="address-level2" maxLength={80} value={brief.city} onChange={(e) => set({ city: e.target.value })} />
+                </FormField>
               </div>
             </div>
           ) : null}
 
-          {/* Nav */}
-          <div className="mt-8 flex items-center justify-between">
-            <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>Back</Button>
-            {step < 3 ? (
-              <Button onClick={() => setStep((s) => s + 1)} disabled={!canNext}>Continue</Button>
-            ) : (
-              <Button onClick={submit} disabled={submitting || !brief.name || !brief.phone}>
-                {submitting ? 'Sending…' : 'Submit brief'}
-              </Button>
-            )}
+          {failed && <ShopContact />}
+      {failed && (
+            <p className="mt-4 text-sm" role="alert">
+              {rtl ? 'تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں یا ' : 'We couldn’t confirm your request. Please retry or '}
+              <Link className="text-primary underline" href="/contact">{t('contact.title')}</Link>
+            </p>
+          )}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
+            <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} disabled={step === 0 || submitting}>{t('custom.back')}</Button>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90" type="submit" disabled={!canNext || submitting}>
+              {step < 3 ? t('custom.continue') : submitting ? t('cta.sending') : t('custom.submit')}
+            </Button>
           </div>
-        </div>
+        </form>
       </div>
 
       {/* Live brief card */}
       <aside className="lg:col-span-1">
         <div className="surface-card sticky top-20 rounded-xl p-6">
-          <h3 className="font-headline text-lg text-foreground">Your brief</h3>
-          <p className="mt-1 text-xs text-muted-foreground">Updates as you go.</p>
+          <h3 className="font-headline text-lg text-foreground">{t('custom.yourBrief')}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{t('custom.briefUpdates')}</p>
           <dl className="mt-4 space-y-2.5 text-sm">
-            <Row label="Piece" value={brief.pieceType} />
-            <Row label="Occasion" value={brief.occasion} />
-            <Row label="Metal" value={brief.metal} />
-            <Row label="Gemstones" value={brief.gems.join(', ')} />
-            <Row label="Budget" value={BUDGETS.find((b) => b.id === brief.budget)?.label} />
-            <Row label="Timeline" value={brief.timeline} />
+            <Row label={rtl ? 'زیور' : 'Piece'} value={brief.pieceType} />
+            <Row label={rtl ? 'موقع' : 'Occasion'} value={brief.occasion} />
+            <Row label={rtl ? 'دھات' : 'Metal'} value={brief.metal} />
+            <Row label={rtl ? 'پتھر' : 'Gemstones'} value={brief.gems.map(translate).join(', ')} />
+            <Row label={rtl ? 'بجٹ' : 'Budget'} value={budget?.label} />
+            <Row label={rtl ? 'وقت' : 'Timeline'} value={timeline} />
           </dl>
-          <div className="gold-rule my-5" />
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <IconGift className="h-4 w-4 text-primary" /> You approve at sketch &amp; wax before any gold is poured.
-          </p>
         </div>
       </aside>
     </div>
@@ -276,55 +341,61 @@ export function BriefWizard() {
 function Label({ children }: { children: React.ReactNode }) {
   return <span className="mb-2.5 block text-sm font-medium text-foreground">{children}</span>
 }
-function FormField({ label, children }: { label: string; children: React.ReactNode }) {
+function FormField({ label, error, children }: { label: string; error?: string | false; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
       {children}
+      {error && <span role="alert" className="text-sm text-rose-300">{error}</span>}
     </label>
   )
 }
 function Row({ label, value }: { label: string; value?: string }) {
+  const { rtl } = useLang()
   return (
     <div className="flex justify-between gap-3">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right text-foreground">{value || '—'}</dd>
+      <dd className="text-end text-foreground">{(rtl && value ? URDU[value] ?? value : value) || '—'}</dd>
     </div>
   )
 }
 function Chips({ value, options, onPick }: { value: string; options: string[]; onPick: (v: string) => void }) {
+  const { rtl } = useLang()
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o}
           type="button"
+          aria-pressed={value === o}
           onClick={() => onPick(o)}
           className={cn(
-            'rounded-full border px-3.5 py-1.5 text-sm transition-all',
+            'min-h-11 rounded-full border px-3.5 py-1.5 text-sm transition-all',
             value === o ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40',
           )}
         >
-          {o}
+          {rtl ? URDU[o] ?? o : o}
         </button>
       ))}
     </div>
   )
 }
 function MultiChips({ value, options, onToggle }: { value: string[]; options: string[]; onToggle: (v: string) => void }) {
+  const { rtl } = useLang()
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o}
           type="button"
+          aria-pressed={value.includes(o)}
           onClick={() => onToggle(o)}
           className={cn(
-            'rounded-full border px-3.5 py-1.5 text-sm transition-all',
+            'min-h-11 rounded-full border px-3.5 py-1.5 text-sm transition-all',
             value.includes(o) ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40',
           )}
         >
-          {o}
+          {rtl ? URDU[o] ?? o : o}
         </button>
       ))}
     </div>

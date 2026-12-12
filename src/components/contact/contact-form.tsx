@@ -1,5 +1,8 @@
 'use client'
 
+import { ShopContact } from '@/components/common/shop-contact'
+
+
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -8,10 +11,11 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { contactSchema, type ContactInput } from '@/lib/validations'
 import { IconPurity } from '@/components/icons'
-import { useT } from '@/lib/i18n/language-context'
+import { useLang } from '@/lib/i18n/language-context'
 
 export function ContactForm() {
-  const t = useT()
+  const { t, rtl } = useLang()
+  const [failed, setFailed] = useState(false)
   const [done, setDone] = useState(false)
   const {
     register,
@@ -21,18 +25,27 @@ export function ContactForm() {
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema) })
 
   const onSubmit = async (data: ContactInput) => {
-    await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    reset()
-    setDone(true)
+    setFailed(false)
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (!response.ok || !(await response.json()).success) {
+        setFailed(true)
+        return
+      }
+      reset()
+      setDone(true)
+    } catch {
+      setFailed(true)
+    }
   }
 
   if (done) {
     return (
-      <div className="surface-card flex flex-col items-center rounded-xl p-10 text-center">
+      <div role="status" className="surface-card flex flex-col items-center rounded-xl p-10 text-center">
         <span className="text-primary">
           <IconPurity className="h-10 w-10" />
         </span>
@@ -46,22 +59,28 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="surface-card space-y-5 rounded-xl p-6 md:p-8">
-      <Field label={t('field.name')} error={errors.name?.message}>
-        <Input {...register('name')} autoComplete="name" />
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="surface-card min-w-0 space-y-5 rounded-xl p-4 sm:p-6 lg:p-8">
+      <Field label={t('field.name')} error={errors.name && (rtl ? '۲ سے ۸۰ حروف کا نام درج کریں۔' : errors.name.message)}>
+        <Input required aria-invalid={!!errors.name} {...register('name', { setValueAs: (value: string) => value.trim() })} autoComplete="name" />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label={t('field.email')} error={errors.email?.message}>
-          <Input type="email" {...register('email')} autoComplete="email" />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Field label={t('field.email')} error={errors.email && (rtl ? 'درست ای میل درج کریں۔' : errors.email.message)}>
+          <Input type="email" dir="ltr" required aria-invalid={!!errors.email} {...register('email', { setValueAs: (value: string) => value.trim() })} autoComplete="email" />
         </Field>
-        <Field label={t('field.phone')} error={errors.phone?.message}>
-          <Input {...register('phone')} placeholder="0300 1234567" autoComplete="tel" />
+        <Field label={t('field.phone')} error={errors.phone && (rtl ? 'درست پاکستانی موبائل نمبر درج کریں۔' : errors.phone.message)}>
+          <Input type="tel" dir="ltr" required aria-invalid={!!errors.phone} {...register('phone', { setValueAs: (value: string) => value.trim() })} placeholder="0300 1234567" autoComplete="tel" />
         </Field>
       </div>
-      <Field label={t('field.message')} error={errors.message?.message}>
-        <Textarea rows={5} {...register('message')} />
+      <Field label={t('field.message')} error={errors.message && (rtl ? 'پیغام ۱۰ سے ۲۰۰۰ حروف کے درمیان ہونا چاہیے۔' : errors.message.message)}>
+        <Textarea dir="auto" rows={5} maxLength={2000} required aria-invalid={!!errors.message} {...register('message', { setValueAs: (value: string) => value.trim() })} />
       </Field>
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+      {failed && <ShopContact />}
+      {failed && (
+        <p role="alert" className="text-sm text-foreground">
+          {rtl ? 'پیغام کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں یا ہمیں فون کریں۔' : 'We couldn’t confirm delivery. Please try again or call the shop.'}
+        </p>
+      )}
+      <Button type="submit" size="lg" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={isSubmitting}>
         {isSubmitting ? t('cta.sending') : t('cta.send')}
       </Button>
     </form>
@@ -73,7 +92,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-xs text-destructive">{error}</span> : null}
+      {error ? <span role="alert" className="mt-1 block text-sm text-rose-300">{error}</span> : null}
     </label>
   )
 }

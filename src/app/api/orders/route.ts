@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
+import { checkPrices, pricedItems } from './check-prices'
 import { orderSchema } from '@/lib/validations'
 import { sendEmail } from '@/lib/email/send'
 import { OrderConfirmationEmail } from '@/lib/email/templates/order-confirmation'
@@ -9,14 +10,17 @@ import type { OrderConfirmationItem } from '@/lib/email/templates/order-confirma
 import type { Json } from '@/lib/types/database.types'
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const result = orderSchema.safeParse(body)
+  const body = await request.json().catch(() => null)
+  const result = orderSchema.extend({ items: pricedItems }).safeParse(body)
 
   if (!result.success) {
     return NextResponse.json({ success: false, errors: result.error.format() }, { status: 400 })
   }
 
   const data = result.data
+  if (data.paymentMethod === 'bank_transfer' && !data.paymentProofPath?.trim()) {
+    return NextResponse.json({ success: false, error: 'payment_proof_required' }, { status: 400 })
+  }
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -40,6 +44,21 @@ export async function POST(request: NextRequest) {
   } = await serverClient.auth.getUser()
   const customerId = user?.id ?? null
 
+  if (data.paymentMethod === 'bank_transfer') {
+    const [owner, folder, file, ...rest] = data.paymentProofPath!.split('/')
+    if (owner !== (customerId ?? 'anonymous') || !/^[a-f0-9-]{36}$/i.test(folder ?? '') ||
+        !file || !/^[a-z0-9_.-]+$/i.test(file) || rest.length) {
+      return NextResponse.json({ success: false, error: 'invalid_payment_proof' }, { status: 400 })
+    }
+    const proof = await adminClient.storage.from('payment-proofs').list(`${owner}/${folder}`, { search: file })
+    if (proof.error || !proof.data?.some(entry => entry.name === file)) {
+      return NextResponse.json({ success: false, error: 'invalid_payment_proof' }, { status: 400 })
+    }
+  }
+
+  const priceError = await checkPrices(serverClient, data.items)
+  if (priceError) return priceError
+
   // The Postgres function expects snake_case keys inside the items JSONB.
   const rpcItems = data.items.map((item) => ({
     product_id: item.productId,
@@ -56,7 +75,7 @@ export async function POST(request: NextRequest) {
     p_customer_id: customerId,
     p_email: data.email || null,
     p_notes: data.notes ?? null,
-    p_payment_proof_path: data.paymentProofPath ?? null,
+    p_payment_proof_path: data.paymentMethod === 'bank_transfer' ? data.paymentProofPath ?? null : null,
     p_payment_status: 'unpaid',
   })
 
@@ -93,55 +112,33 @@ export async function POST(request: NextRequest) {
 
   const orderNumber = String(orderId).slice(0, 8).toUpperCase()
 
-  // Fetch the authoritative order and its items for the confirmation emails.
-  // We fetch items separately to avoid relying on PostgREST's schema-cache
-  // knowing the orders -> order_items relationship.
-  const [{ data: orderRow, error: orderError }, { data: itemsRows, error: itemsError }] =
-    await Promise.all([
+  // The order is already committed. Notification failures must not prompt a second purchase.
+  const confirmed = NextResponse.json({ success: true, orderNumber }, { status: 201 })
+  if (!process.env.RESEND_API_KEY) return confirmed
+  try {
+    const [order, lines] = await Promise.all([
       adminClient.from('orders').select('total').eq('id', orderId).single(),
       adminClient.from('order_items').select('name_snapshot, quantity, line_total').eq('order_id', orderId),
     ])
-
-  if (orderError) console.error('[orders] failed to fetch created order total', orderError)
-  if (itemsError) console.error('[orders] failed to fetch created order items', itemsError)
-
-  const rawItems = itemsRows ?? []
-  const emailItems: OrderConfirmationItem[] = rawItems.map((item) => ({
-    name: item.name_snapshot,
-    quantity: item.quantity,
-    lineTotal: Number(item.line_total),
-  }))
-  const total = Number(orderRow?.total ?? 0)
-
-  // Email the customer a confirmation (no-op until RESEND_API_KEY is set).
-  if (data.email && emailItems.length > 0) {
-    await sendEmail({
-      to: data.email,
-      subject: `Order confirmed — ${orderNumber}`,
-      react: OrderConfirmationEmail({
-        customerName: data.customerName,
-        orderNumber,
-        items: emailItems,
-        total,
-        paymentMethod: data.paymentMethod,
-      }),
+    if (order.error || lines.error || order.data?.total == null || lines.data?.length !== data.items.length) {
+      console.error('[orders] incomplete confirmation details')
+      return confirmed
+    }
+    const items: OrderConfirmationItem[] = lines.data.map(item => ({
+      name: item.name_snapshot, quantity: item.quantity, lineTotal: Number(item.line_total),
+    }))
+    const react = OrderConfirmationEmail({
+      customerName: data.customerName, orderNumber, items,
+      total: Number(order.data.total), paymentMethod: data.paymentMethod,
     })
+    const messages = []
+    if (data.email) messages.push(sendEmail({ to: data.email, subject: `Order confirmed — ${orderNumber}`, react }))
+    if (process.env.NOTIFY_EMAIL) messages.push(sendEmail({
+      to: process.env.NOTIFY_EMAIL, subject: `New order ${orderNumber}`, react,
+    }))
+    await Promise.all(messages)
+  } catch {
+    console.error('[orders] confirmation delivery failed')
   }
-
-  // Notify the shop.
-  if (emailItems.length > 0) {
-    await sendEmail({
-      to: process.env.NOTIFY_EMAIL ?? 'owner@alwahabjewellers.com',
-      subject: `New order ${orderNumber} — ${data.customerName}`,
-      react: OrderConfirmationEmail({
-        customerName: data.customerName,
-        orderNumber,
-        items: emailItems,
-        total,
-        paymentMethod: data.paymentMethod,
-      }),
-    })
-  }
-
-  return NextResponse.json({ success: true, orderNumber }, { status: 201 })
+  return confirmed
 }

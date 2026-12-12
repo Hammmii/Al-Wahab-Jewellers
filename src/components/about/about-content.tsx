@@ -40,9 +40,9 @@ export function AboutStory() {
               <p className="text-sm text-muted-foreground">{siteConfig.owner.experience} in gold jewellery</p>
               <div className="mt-3 space-y-2">
                 {siteConfig.contacts.map((contact) => (
-                  <div key={contact.phone} className="flex items-center justify-between gap-3 text-sm">
+                  <div key={contact.phone} className="flex flex-wrap items-center justify-between gap-3 text-sm">
                     <span className="text-muted-foreground">{contact.name}</span>
-                    <a href={`tel:${phoneE164(contact.phone)}`} className="text-primary hover:underline">
+                    <a dir="ltr" href={`tel:${phoneE164(contact.phone)}`} className="text-primary hover:underline">
                       {formatPhoneDisplay(contact.phone)}
                     </a>
                   </div>

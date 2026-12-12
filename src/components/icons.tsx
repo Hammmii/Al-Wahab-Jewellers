@@ -68,17 +68,20 @@ export const IconNecklace = (p: IconProps) => (
 
 export const IconEarring = (p: IconProps) => (
   <Icon {...p}>
-    <path d="M11.5 3 C 11.5 5.5, 10 6.5, 11 8.5" />
-    <path d="M12 9.5 L15.2 12.8 L12 18.5 L8.8 12.8 Z" />
-    <path d="M12 9.5 L12 18.5 M8.8 12.8 L15.2 12.8" />
+    {[7, 17].map(x => (
+      <g key={x} transform={`translate(${x} 0)`}>
+        <circle cy="5" r="2" />
+        <path d="M0 7v3m0 0-4 5 4 6 4-6zM0 10v11" />
+      </g>
+    ))}
   </Icon>
 )
 
 export const IconBracelet = (p: IconProps) => (
   <Icon {...p}>
-    <ellipse cx="10.5" cy="12" rx="7" ry="5" />
-    <path d="M17.5 10 L19.8 12 L17.5 14 L16 12 Z" />
-    <path d="M17.5 10 L17.5 14 M16 12 L19.8 12" />
+    <ellipse cx="12" cy="11" rx="9.5" ry="6" />
+    <path d="M2.5 11v3a9.5 6 0 0 0 19 0v-3" />
+    <path d="m12 14 2.5 3-2.5 3-2.5-3Z" fill="hsl(var(--card))" />
   </Icon>
 )
 
@@ -141,17 +144,14 @@ export const IconSearch = (p: IconProps) => (
 
 export const IconCart = (p: IconProps) => (
   <Icon {...p}>
-    <path d="M6 8 H18 L17 20 H7 Z" />
-    <path d="M9 8 V6.5 C 9 4.5, 15 4.5, 15 6.5 V8" />
-    <path d="M12 8 V20" />
+    <path d="M4.5 7.5h15l1 13h-17z" />
+    <path d="M8.5 9V6a3.5 3.5 0 017 0v3" />
   </Icon>
 )
 
 export const IconHeart = (p: IconProps) => (
   <Icon {...p}>
-    <path d="M12 20 C 4.5 14, 4.5 7.5, 8.5 7.5 C 10.5 7.5, 12 9.5, 12 9.5 C 12 9.5, 13.5 7.5, 15.5 7.5 C 19.5 7.5, 19.5 14, 12 20 Z" />
-    <path d="M12 9.5 L12 20" />
-    <path d="M8.5 7.5 L12 9.5 L15.5 7.5" />
+    <path d="M12 20.5 4 13C-2 6.6 6.6-.6 12 6.1 17.4-.6 26 6.6 20 13Z" />
   </Icon>
 )
 

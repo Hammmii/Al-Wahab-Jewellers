@@ -6,6 +6,9 @@ export type Lang = 'en' | 'ur'
  */
 export const translations = {
   // Brand / nav
+  'home.intro': { en: 'Handcrafted gold jewellery from our family workshop in Multan. Explore the collection or commission your own piece.', ur: 'ملتان میں ہمارے خاندان کے ہاتھ سے بنے سونے کے زیورات دیکھیں یا اپنی پسند کا زیور بنوائیں۔' },
+  'product.details': { en: 'View piece', ur: 'تفصیل دیکھیں' },
+  'product.added': { en: 'Added to cart', ur: 'کارٹ میں شامل ہو گیا' },
   'nav.home': { en: 'Home', ur: 'صفحہ اول' },
   'nav.collections': { en: 'Collections', ur: 'مجموعہ' },
   'nav.customDesign': { en: 'Create Your Design', ur: 'اپنا ڈیزائن بنوائیں' },
@@ -32,11 +35,11 @@ export const translations = {
 
   // Trust
   'trust.location': { en: 'Multan Sarafa Bazar, Shop 2', ur: 'ملتان سرافہ بازار، دکان 2' },
-  'trust.hallmarked': { en: 'Pure Gold', ur: 'خالص سونا' },
+  'trust.hallmarked': { en: 'Genuine gold', ur: 'اصلی سونا' },
   'trust.payment': { en: 'COD and Bank Transfer', ur: 'کیش آن ڈیلیوری و بینک' },
 
   // Gold rate
-  'gold.title': { en: "Today's Gold Rate", ur: 'آج کا سونے کا ریٹ' },
+  'gold.title': { en: "Gold rates", ur: 'سونے کے ریٹ' },
   'gold.perTola': { en: 'Gold / Tola', ur: 'سونا / تولہ' },
   'gold.unavailable': { en: 'Rate unavailable', ur: 'ریٹ دستیاب نہیں' },
   'gold.lastUpdated': { en: 'Last updated', ur: 'آخری اپڈیٹ' },
@@ -44,7 +47,7 @@ export const translations = {
 
   // Product
   'product.from': { en: 'From', ur: 'شروع' },
-  'product.addToCart': { en: 'Add', ur: 'شامل کریں' },
+  'product.addToCart': { en: 'Add to cart', ur: 'کارٹ میں ڈالیں' },
   'product.save': { en: 'Save', ur: 'محفوظ کریں' },
   'product.saved': { en: 'Saved', ur: 'محفوظ شدہ' },
   'product.enquire': { en: 'Enquire', ur: 'پوچھیں' },
@@ -72,10 +75,10 @@ export const translations = {
 
   // Collections
   'collections.title': { en: 'Our Jewellery', ur: 'ہمارا زیور' },
-  'collections.subtitle': { en: 'Browse our gold. Each piece is hallmarked, hand finished, and ready to be inherited.', ur: 'ہمارا سونا دیکھیں۔ ہر شے خالص اور ہاتھ سے بنی ہے۔' },
+  'collections.subtitle': { en: 'Compare gold purity and prices, or narrow the collection to pieces in stock.', ur: 'ڈیزائن، قیراط اور قیمت کے لحاظ سے زیورات دیکھیں۔' },
   'collections.all': { en: 'All', ur: 'تمام' },
-  'collections.empty': { en: 'No pieces here yet', ur: 'ابھی کوئی شے نہیں' },
-  'collections.emptyDesc': { en: "We are adding to this collection soon. Visit our showroom, or commission a custom piece.", ur: 'ہم جلد یہاں اشیاء شامل کریں گے۔' },
+  'collections.empty': { en: 'No pieces to display', ur: 'ابھی کوئی شے نہیں' },
+  'collections.emptyDesc': { en: "Please try again later or contact our showroom about a custom piece.", ur: 'دوبارہ کوشش کریں یا اپنی پسند کا زیور بنوانے کے لیے رابطہ کریں۔' },
   'collections.searchResults': { en: 'Search results for', ur: 'تلاش کے نتائج برائے' },
   'collections.noSearchResults': { en: 'No pieces match your search', ur: 'آپ کی تلاش سے کوئی شے نہیں ملی' },
   'collections.noSearchResultsDesc': { en: 'Try a different keyword, or browse the full collection.', ur: 'کوئی اور لفظ آزمائیں، یا پورا مجموعہ دیکھیں۔' },
@@ -90,7 +93,7 @@ export const translations = {
   'cart.checkout': { en: 'Proceed to Checkout', ur: 'چیک آؤٹ' },
   'cart.clear': { en: 'Clear cart', ur: 'ٹوکری خالی کریں' },
   'cart.remove': { en: 'Remove', ur: 'ہٹائیں' },
-  'cart.selection': { en: 'Your selection', ur: 'آپ کی انتخاب' },
+  'cart.selection': { en: 'Your selection', ur: 'آپ کا انتخاب' },
   'cart.items': { en: 'items', ur: 'اشیاء' },
 
   'order.title': { en: 'Checkout', ur: 'چیک آؤٹ' },
@@ -203,7 +206,7 @@ export const translations = {
   // Try-on
   'tryon.eyebrow': { en: 'Preview Studio', ur: 'پریویو اسٹوڈیو' },
   'tryon.title': { en: 'See it before it is yours', ur: 'خریدنے سے پہلے دیکھیں' },
-  'tryon.subtitle': { en: 'Upload a photo and place a piece on it to gauge scale and style.', ur: 'اپنی تصویر اپ لوڈ کریں اور زیور کو اس پر رکھ کر اندازہ لگائیں کہ کیسا لگے گا۔' },
+  'tryon.subtitle': { en: 'Choose a photo and move a jewellery outline to explore size and placement. Your photo stays on your device.', ur: 'اپنی تصویر منتخب کریں اور زیور کا خاکہ اس پر رکھ کر سائز کا اندازہ لگائیں۔ تصویر آپ کے آلے پر ہی رہے گی۔' },
   'tryon.realTitle': { en: 'Try on for real', ur: 'اصل میں پہن کر دیکھیں' },
   'tryon.realDesc': { en: 'The best preview is the real thing. Visit us at Sarafa Bazar, Shop 2, Multan.', ur: 'اصل چیز سے بہتر کوئی پیش نظارہ نہیں۔ ہمارے پاس آئیں: سرافہ بازار، دکان 2، ملتان۔' },
   'tryon.honestEyebrow': { en: 'How it works', ur: 'یہ کیسے کام کرتا ہے' },
@@ -243,7 +246,7 @@ export const translations = {
   'about.v4Body': { en: 'We are proudly based in Sarafa Bazar (Shop 2), the historic heart of the city’s gold trade.', ur: 'ہم فخر سے سرافہ بازار (دکان 2) میں ہیں، جو شہر کے سونے کے کاروبار کا پرانا مرکز ہے۔' },
 
   // Sections
-  'section.featured': { en: 'Featured Masterpieces', ur: 'نمایاں شاہکار' },
+  'section.featured': { en: 'Featured jewellery', ur: 'نمایاں شاہکار' },
   'section.featuredSub': { en: 'A selection of our finest pieces, each crafted from genuine gold and finished by hand.', ur: 'ہمارے بہترین نمونے، ہر ایک خالص سونے سے ہاتھ سے بنا۔' },
   'section.categories': { en: 'Shop by Category', ur: 'قسم کے مطابق منتخب کریں' },
   'section.categoriesSub': { en: 'Find gold for every occasion.', ur: 'ہر موقع کے لیے سونا تلاش کریں۔' },

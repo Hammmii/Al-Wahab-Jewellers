@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
+import { contactSchema } from '@/lib/validations';
 import { saveContactSubmission } from '@/lib/submissions';
 import { sendEmail } from '@/lib/email/send';
 import { ContactNotificationEmail } from '@/lib/email/templates/contact-notification';
 
-// Validation schema for the contact form.
-const contactFormSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
-  email: z.string().email({ message: 'Invalid email address' }),
-  phone: z.string().min(10, { message: 'Phone number must be at least 10 digits' }),
-  message: z.string().min(10, { message: 'Message must be at least 10 characters' }),
-});
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const result = contactFormSchema.safeParse(body);
+    const result = contactSchema.safeParse(body);
 
     if (!result.success) {
       return NextResponse.json(
@@ -30,17 +22,21 @@ export async function POST(request: NextRequest) {
     const submissionId = await saveContactSubmission(data);
 
     // Notify the shop. No-op until RESEND_API_KEY is set.
-    await sendEmail({
+    const email = await sendEmail({
       to: process.env.NOTIFY_EMAIL ?? 'owner@alwahabjewellers.com',
       subject: `New enquiry from ${data.name}`,
       react: ContactNotificationEmail(data),
-    });
+    }).catch(() => ({ id: null }));
+
+    if (!submissionId && !email.id) {
+      return NextResponse.json({ success: false }, { status: 503 });
+    }
 
     return NextResponse.json(
       {
         success: true,
         message: 'Your message has been sent successfully. We will contact you soon!',
-        reference: submissionId ?? `MSG-${Date.now()}`,
+        reference: submissionId,
       },
       { status: 201 }
     );

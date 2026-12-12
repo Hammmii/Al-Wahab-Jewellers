@@ -1,16 +1,20 @@
+import { Suspense } from 'react'
+import { getAdminUser } from '@/lib/auth/admin'
+import { z } from 'zod'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
-import { formatPKR, formatDate } from '@/lib/format'
+import { formatPKR, formatDate, formatGrams } from '@/lib/format'
 import { EmptyState } from '@/components/common'
 import { IconLocation } from '@/components/icons'
 import { OrderStatusForm } from '@/components/admin/order-status-form'
 
 interface OrderItemRow {
   id: string
+  variant_id: string | null
   name_snapshot: string
   price_snapshot: number
   quantity: number
@@ -57,7 +61,7 @@ async function getOrder(id: string): Promise<{ order: OrderRow; items: OrderItem
 
   const { data: items, error: itemsError } = await supabase
     .from('order_items')
-    .select('id, name_snapshot, price_snapshot, quantity, line_total')
+    .select('id, variant_id, name_snapshot, price_snapshot, quantity, line_total')
     .eq('order_id', id)
     .order('id', { ascending: true })
 
@@ -66,6 +70,44 @@ async function getOrder(id: string): Promise<{ order: OrderRow; items: OrderItem
   }
 
   return { order: order as OrderRow, items: (items ?? []) as OrderItemRow[] }
+}
+
+interface VariantDetails {
+  id: string
+  metal_purity: string
+  size: string | null
+  weight_grams: number | null
+}
+
+async function loadVariants(items: OrderItemRow[]) {
+  const ids = [...new Set(items.flatMap((item) => item.variant_id ? [item.variant_id] : []))]
+  const variants = new Map<string, VariantDetails>()
+  if (!ids.length) return variants
+  try {
+    const result = await createAdminClient()
+      ?.from('product_variants')
+      .select('id, metal_purity, size, weight_grams')
+      .in('id', ids)
+    for (const variant of result?.data ?? []) variants.set(variant.id, variant)
+  } catch {
+    // Current catalogue details are optional. Keep the order snapshot visible.
+  }
+  return variants
+}
+
+async function CurrentVariant({ id, variants }: {
+  id: string
+  variants: ReturnType<typeof loadVariants>
+}) {
+  const variant = (await variants).get(id)
+  if (!variant) return <p className="text-sm text-muted-foreground">Current variant unavailable</p>
+  return (
+    <p className="text-sm text-primary">
+      Current catalogue · {variant.metal_purity.toUpperCase()}
+      {variant.size && <> · Size {variant.size}</>}
+      {variant.weight_grams != null && <> · {formatGrams(variant.weight_grams)}</>}
+    </p>
+  )
 }
 
 async function getPaymentProofUrl(path: string): Promise<string | null> {
@@ -83,16 +125,18 @@ async function getPaymentProofUrl(path: string): Promise<string | null> {
 
 export default async function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  if (!z.string().uuid().safeParse(id).success || !(await getAdminUser())?.isAdmin) return notFound()
   const result = await getOrder(id)
   if (!result) return notFound()
 
   const { order, items } = result
+  const variants = loadVariants(items)
   const orderNumber = String(order.id).slice(0, 8).toUpperCase()
   const signedUrl = order.payment_proof_path ? await getPaymentProofUrl(order.payment_proof_path) : null
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-headline text-3xl text-foreground">Order {orderNumber}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{formatDate(order.created_at)}</p>
@@ -102,8 +146,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         </Button>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="surface-card rounded-xl p-6 lg:col-span-2">
+      <div className="mt-6 grid items-start gap-6 [overflow-wrap:anywhere] md:grid-cols-[minmax(0,1fr)_minmax(18rem,36%)]">
+        <div className="surface-card rounded-xl p-4 xl:p-6">
           <h2 className="font-headline text-xl text-foreground">Items</h2>
           {items.length === 0 ? (
             <div className="mt-4">
@@ -116,10 +160,18 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           ) : (
             <ul className="mt-4 divide-y divide-border">
               {items.map((item) => (
-                <li key={item.id} className="flex justify-between py-3 text-sm">
-                  <span className="text-muted-foreground">
-                    {item.name_snapshot} × {item.quantity}
-                  </span>
+                <li key={item.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="font-medium">{item.name_snapshot} × {item.quantity}</p>
+                    {item.variant_id ? (
+                      <>
+                        <p className="text-xs text-muted-foreground">Variant <bdi className="font-mono">{item.variant_id}</bdi></p>
+                        <Suspense fallback={<p>Loading current variant…</p>}>
+                          <CurrentVariant id={item.variant_id} variants={variants} />
+                        </Suspense>
+                      </>
+                    ) : <p className="text-sm text-muted-foreground">No variant reference available</p>}
+                  </div>
                   <span className="text-foreground">{formatPKR(item.line_total)}</span>
                 </li>
               ))}
@@ -133,7 +185,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         </div>
 
         <div className="space-y-6 lg:col-span-1">
-          <div className="surface-card rounded-xl p-6">
+          <div className="surface-card rounded-xl p-4 xl:p-6">
             <h2 className="font-headline text-xl text-foreground">Customer</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div>
@@ -142,7 +194,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               </div>
               <div>
                 <dt className="text-muted-foreground">Phone</dt>
-                <dd className="text-foreground">{order.phone}</dd>
+                <dd className="text-foreground"><a className="text-primary hover:underline" dir="ltr" href={`tel:${order.phone}`}>{order.phone}</a></dd>
               </div>
               {order.email ? (
                 <div>
@@ -163,7 +215,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </dl>
           </div>
 
-          <div className="surface-card rounded-xl p-6">
+          <div className="surface-card rounded-xl p-4 xl:p-6">
             <h2 className="font-headline text-xl text-foreground">Update status</h2>
             <div className="mt-4">
               <OrderStatusForm
@@ -174,7 +226,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </div>
           </div>
 
-          <div className="surface-card rounded-xl p-6">
+          <div className="surface-card rounded-xl p-4 xl:p-6">
             <h2 className="font-headline text-xl text-foreground">Payment</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div>
@@ -208,7 +260,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </div>
 
           {order.notes ? (
-            <div className="surface-card rounded-xl p-6">
+            <div className="surface-card rounded-xl p-4 xl:p-6">
               <h2 className="font-headline text-xl text-foreground">Notes</h2>
               <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{order.notes}</p>
             </div>

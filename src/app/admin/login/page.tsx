@@ -6,12 +6,13 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { createClient } from '@/lib/supabase/client'
-import { useT } from '@/lib/i18n/language-context'
+import { LanguageToggle } from '@/components/i18n/language-toggle'
+import { useLang } from '@/lib/i18n/language-context'
 
 export default function AdminLoginPage() {
   const router = useRouter()
   const search = useSearchParams()
-  const t = useT()
+  const { t, rtl } = useLang()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -29,22 +30,27 @@ export default function AdminLoginPage() {
       return
     }
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    setLoading(false)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) {
+        setError(error.message)
+        return
+      }
 
-    if (error) {
-      setError(error.message)
-      return
+      const redirect = search.get('redirect') ?? ''
+      router.replace(/^\/admin(?:\/[a-zA-Z0-9_-]+)*$/.test(redirect) && redirect !== '/admin/login' ? redirect : '/admin')
+      router.refresh()
+    } catch {
+      setError(rtl ? 'رابطہ نہیں ہو سکا، دوبارہ کوشش کریں۔' : 'Could not connect. Please try again.')
+    } finally {
+      setLoading(false)
     }
-
-    const redirect = search.get('redirect') ?? '/admin'
-    router.push(redirect)
-    router.refresh()
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <div className="surface-card w-full max-w-md rounded-xl p-8">
+      <div className="surface-card w-full max-w-md rounded-xl p-5 sm:p-8">
+        <div className="flex justify-end"><LanguageToggle expanded /></div>
         <div className="text-center">
           <span className="font-urdu text-3xl text-gold-shimmer">الوَہاب جیولرز</span>
           <h1 className="mt-2 font-headline text-2xl text-foreground">{t('admin.signIn')}</h1>
@@ -53,7 +59,7 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {error ? (
-            <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
               {error}
             </div>
           ) : null}
@@ -61,6 +67,7 @@ export default function AdminLoginPage() {
             <span className="mb-1.5 block text-sm font-medium text-foreground">{t('admin.email')}</span>
             <Input
               type="email"
+              dir="ltr"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -83,7 +90,7 @@ export default function AdminLoginPage() {
         </form>
 
         <Link href="/" className="mt-6 block text-center text-sm text-muted-foreground hover:text-primary">
-          ← {t('admin.backToStore')}
+          {rtl ? '→' : '←'} {t('admin.backToStore')}
         </Link>
       </div>
     </div>

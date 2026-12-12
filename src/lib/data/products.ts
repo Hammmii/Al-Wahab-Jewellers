@@ -160,12 +160,17 @@ function toWebsearchPrefixTerm(term: string): string {
 
 /** All active products, newest first. */
 export async function getProducts(): Promise<Product[]> {
+  return (await getCatalogue()) ?? []
+}
+
+// A failed read is different from an empty category.
+export async function getCatalogue(): Promise<Product[] | null> {
   if (!isConfigured()) {
     if (process.env.NODE_ENV !== "production") console.warn('[products:getProducts] Supabase not configured')
-    return []
+    return null
   }
   const supabase = await createClient()
-  if (!supabase) return []
+  if (!supabase) return null
 
   const { data, error } = await supabase
     .from('products')
@@ -175,9 +180,9 @@ export async function getProducts(): Promise<Product[]> {
 
   if (error) {
     logQueryError('getProducts', error)
-    return []
+    return null
   }
-  if (!data) return []
+  if (!data) return null
 
   return attachVariantsAndImages(supabase, data as RawProduct[])
 }
@@ -236,40 +241,46 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 /** Active products within a category (by category slug). */
-export async function getProductsByCategory(categorySlug: string): Promise<Product[]> {
+export async function getProductsByCategory(categorySlug: string): Promise<Product[] | null> {
   if (!isConfigured()) {
     if (process.env.NODE_ENV !== "production") console.warn('[products:getProductsByCategory] Supabase not configured')
-    return []
+    return null
   }
   const supabase = await createClient()
-  if (!supabase) return []
+  if (!supabase) return null
+
+  const { data: category, error: categoryError } = await supabase
+    .from('categories')
+    .select('id')
+    .eq('slug', categorySlug)
+    .maybeSingle()
+  if (categoryError) logQueryError('getProductsByCategory', categoryError)
+  if (!category) return categoryError ? null : []
 
   const { data, error } = await supabase
     .from('products')
     .select('*')
     .eq('is_active', true)
-    .filter('category_id', 'in', `(
-      select id from categories where slug = '${categorySlug.replace(/'/g, "''")}'
-    )`)
+    .eq('category_id', category.id)
     .order('created_at', { ascending: false })
 
   if (error) {
     logQueryError('getProductsByCategory', error)
-    return []
+    return null
   }
-  if (!data) return []
+  if (!data) return null
 
   return attachVariantsAndImages(supabase, data as RawProduct[])
 }
 
 /** Full-text + fuzzy search over active products. */
-export async function searchProducts(query: string): Promise<Product[]> {
+export async function searchProducts(query: string): Promise<Product[] | null> {
   if (!isConfigured() || !query.trim()) {
     if (!isConfigured()) if (process.env.NODE_ENV !== "production") console.warn('[products:searchProducts] Supabase not configured')
-    return []
+    return null
   }
   const supabase = await createClient()
-  if (!supabase) return []
+  if (!supabase) return null
 
   const term = query.trim()
 
@@ -308,9 +319,9 @@ export async function searchProducts(query: string): Promise<Product[]> {
 
   if (error) {
     logQueryError('searchProducts:fuzzy', error)
-    return []
+    return null
   }
-  if (!data) return []
+  if (!data) return null
 
   return attachVariantsAndImages(supabase, data as RawProduct[])
 }

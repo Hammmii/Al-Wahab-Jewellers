@@ -18,7 +18,7 @@
     --popover-foreground: 0 0% 98%;
 
     /* brand — rich gold */
-    --primary: 40 55% 45%;
+    --primary: 40 62% 63%;
     --primary-foreground: 44 60% 8%;
     --secondary: 24 12% 13%;
     --secondary-foreground: 0 0% 98%;
@@ -34,7 +34,7 @@
 
     /* lines / focus */
     --border: 30 14% 14%;
-    --input: 30 14% 16%;
+    --input: 30 12% 42%;
     --ring: 40 55% 48%;
 
     /* radii */
@@ -71,7 +71,7 @@
     --card-foreground: 0 0% 98%;
     --popover: 10 20% 5%;
     --popover-foreground: 0 0% 98%;
-    --primary: 40 55% 45%;
+    --primary: 40 62% 63%;
     --primary-foreground: 44 60% 8%;
     --secondary: 24 12% 13%;
     --secondary-foreground: 0 0% 98%;
@@ -82,7 +82,7 @@
     --destructive: 0 62% 32%;
     --destructive-foreground: 0 0% 98%;
     --border: 30 14% 14%;
-    --input: 30 14% 16%;
+    --input: 30 12% 42%;
     --ring: 40 55% 48%;
     --chart-1: 41 80% 55%;
     --chart-2: 32 55% 50%;
@@ -105,6 +105,7 @@
     @apply border-border;
   }
   html {
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -113,13 +114,15 @@
     font-feature-settings: 'kern', 'liga', 'calt';
   }
 
-  /* Smooth language-switch transition: fade the whole page when lang changes */
-  html {
-    transition: opacity 0.3s ease;
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
   }
-  html.lang-switching body {
-    opacity: 0;
-    transition: opacity 0.15s ease;
+  html.lang-ur :is(a, button, span, p, label, h1, h2, h3) {
+    letter-spacing: normal;
+  }
+  @media (max-width: 767px) {
+    body :is(input, textarea, select) { font-size: 16px; }
   }
 
   /* Gold-tinted text selection */
@@ -298,18 +301,15 @@
   }
 
   /* ── Icon system — colors route through tokens via currentColor ─────── */
-  .icon {
-    color: hsl(var(--icon-stroke));
-    transition: color 0.2s ease;
-  }
-  .icon-accent {
-    color: hsl(var(--icon-accent));
-  }
-  .icon:hover {
-    color: hsl(var(--icon-stroke-hover));
-  }
-  .group:hover .icon {
-    color: hsl(var(--icon-stroke-hover));
+  .icon { transition: color 0.2s ease, transform 0.3s ease; }
+  .text-destructive { color: hsl(0 85% 76%); }
+  .icon-accent { color: hsl(var(--icon-accent)); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-jewel { animation: settle 1.6s ease-out both; }
+    .hero-copy { animation: rise 600ms ease-out both; }
+    @keyframes settle { from { transform: scale(1.045); } to { transform: scale(1); } }
+    @keyframes rise { from { transform: translateY(10px); } to { transform: translateY(0); } }
   }
 
   /* ── Premium motion utilities ─────────────────────────────────────── */

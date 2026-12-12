@@ -1,8 +1,10 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { ShopContact } from '@/components/common/shop-contact'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { EmptyState, Section, SectionHeading } from '@/components/common'
+import { EmptyState } from '@/components/common'
 import { useT } from '@/lib/i18n/language-context'
 import { useLang } from '@/lib/i18n/language-context'
 import { cn } from '@/lib/utils'
@@ -19,7 +21,10 @@ const CAT_UR: Record<string, string> = {
 export function CollectionsHeading() {
   const t = useT()
   return (
-    <SectionHeading eyebrow="" title={t('collections.title')} subtitle={t('collections.subtitle')} />
+    <div className="text-center">
+      <h1 className="font-headline text-4xl md:text-5xl">{t('collections.title')}</h1>
+      <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">{t('collections.subtitle')}</p>
+    </div>
   )
 }
 
@@ -27,6 +32,7 @@ export function CollectionsEmpty({ searchQuery }: { searchQuery?: string }) {
   const t = useT()
   return (
     <EmptyState
+      className="py-8"
       icon={<IconRing className="h-10 w-10" />}
       title={searchQuery ? t('collections.noSearchResults') : t('collections.empty')}
       description={searchQuery ? t('collections.noSearchResultsDesc') : t('collections.emptyDesc')}
@@ -42,14 +48,14 @@ export function CollectionsEmpty({ searchQuery }: { searchQuery?: string }) {
 }
 
 export function SearchResultsHeading({ query, count }: { query: string; count: number }) {
-  const t = useT()
+  const { t, rtl } = useLang()
   return (
-    <div className="mt-6 text-center">
+    <div className="mt-6 text-center [overflow-wrap:anywhere]">
       <p className="text-sm text-muted-foreground">
         {t('collections.searchResults')} <span className="font-medium text-foreground">&ldquo;{query}&rdquo;</span>
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        {count} {count === 1 ? 'piece' : 'pieces'} found
+        {rtl ? `نتائج ${count}` : `${count} ${count === 1 ? 'piece' : 'pieces'} found`}
       </p>
     </div>
   )
@@ -69,15 +75,16 @@ export function CategoryTabs({
     slug: c.slug,
   }))]
   return (
-    <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-1 sm:gap-2">
       {tabs.map((tab) => {
         const isActive = active === tab.slug
         return (
           <Link
             key={tab.slug}
+            aria-current={isActive ? 'page' : undefined}
             href={tab.slug === 'all' ? '/collections' : `/collections?category=${tab.slug}`}
             className={cn(
-              'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+              'inline-flex min-h-11 items-center rounded-full border px-2.5 py-2 text-sm sm:px-4 font-medium transition-colors',
               isActive
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border text-muted-foreground hover:border-primary/40 hover:text-primary',
@@ -87,6 +94,21 @@ export function CategoryTabs({
           </Link>
         )
       })}
+    </div>
+  )
+}
+
+export function CatalogueUnavailable() {
+  const { rtl } = useLang()
+  const router = useRouter()
+  return (
+    <div className="surface-card mx-auto max-w-xl rounded-xl px-4 py-8 text-center">
+      <h2 className="font-headline text-2xl">{rtl ? 'زیورات کی فہرست دستیاب نہیں' : 'The catalogue is temporarily unavailable'}</h2>
+      <p className="my-5 text-muted-foreground">
+        {rtl ? 'تازہ قیمتوں اور دستیابی کے لیے دکان سے رابطہ کریں۔' : 'Contact our Multan shop for current designs, prices and availability.'}
+      </p>
+      <ShopContact />
+      <Button className="mt-3" variant="link" onClick={() => router.refresh()}>{rtl ? 'دوبارہ کوشش کریں' : 'Try again'}</Button>
     </div>
   )
 }

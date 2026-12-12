@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getAdminUser } from '@/lib/auth/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
@@ -47,6 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <p className="mt-2 text-sm text-muted-foreground">
             This account doesn’t have admin access.
           </p>
+          <Link href="/" className="mt-4 inline-block text-primary">Back to store</Link>
         </div>
       </div>
     )
@@ -58,8 +58,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/products', labelKey: 'admin.productsNav' as const, iconKey: 'products' as const },
     { href: '/admin/orders', labelKey: 'admin.ordersNav' as const, iconKey: 'orders' as const },
     { href: '/admin/custom-designs', labelKey: 'admin.customRequests' as const, iconKey: 'gift' as const },
-    { href: '/admin/messages', labelKey: 'admin.messages' as const, iconKey: 'certificate' as const },
-    { href: '/admin/gold-rates', labelKey: 'admin.goldRatesNav' as const, iconKey: 'dashboard' as const },
+    { href: '/admin/messages', labelKey: 'admin.messages' as const, iconKey: 'messages' as const },
+    { href: '/admin/gold-rates', labelKey: 'admin.goldRatesNav' as const, iconKey: 'rates' as const },
   ]
 
   return <AdminShell nav={nav} email={user.email}>{children}</AdminShell>

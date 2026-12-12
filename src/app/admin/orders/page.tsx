@@ -1,71 +1,34 @@
+import { z } from 'zod'
+import { notFound } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isSupabaseConfigured } from '@/lib/supabase/configured'
-import { formatPKR, formatDate } from '@/lib/format'
-import { OrdersHeading, OrdersEmpty } from '@/components/admin/admin-copy'
+import { getAdminUser } from '@/lib/auth/admin'
+import { OrderList } from '@/components/admin/order-list'
 
-interface OrderRow {
-  id: string
-  status: string
-  payment_method: string
-  customer_name: string
-  total: number
-  created_at: string
-}
+const statusSchema = z.enum(['pending', 'confirmed', 'dispatched', 'delivered', 'cancelled'])
+const pageSchema = z.coerce.number().int().min(1).max(100000).catch(1)
+const PAGE_SIZE = 25
 
-async function getOrders(): Promise<OrderRow[]> {
-  if (!isSupabaseConfigured()) return []
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; page?: string }>
+}) {
+  if (!(await getAdminUser())?.isAdmin) return notFound()
+  const params = await searchParams
+  const page = pageSchema.parse(params.page)
+  const status = statusSchema.safeParse(params.status).data
+  const start = (page - 1) * PAGE_SIZE
   const supabase = createAdminClient()
-  if (!supabase) return []
-  const { data, error } = await supabase
-    .from('orders')
-    .select('id, status, payment_method, customer_name, total, created_at')
+  if (!supabase) return <OrderList orders={null} />
+
+  let query = supabase.from('orders')
+    .select('id, status, payment_method, customer_name, total, created_at', { count: 'exact' })
+  if (status) query = query.eq('status', status)
+  const { data, count, error } = await query
     .order('created_at', { ascending: false })
-    .limit(50)
-  if (error || !data) return []
-  return data as OrderRow[]
-}
+    .order('id')
+    .range(start, start + PAGE_SIZE - 1)
 
-export default async function AdminOrdersPage() {
-  const orders = await getOrders()
-
-  return (
-    <div>
-      <OrdersHeading count={orders.length} />
-
-      {orders.length === 0 ? (
-        <OrdersEmpty />
-      ) : (
-        <div className="surface-card mt-6 overflow-hidden rounded-xl">
-          <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Ref</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Payment</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {orders.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                    {String(o.id).slice(0, 8).toUpperCase()}
-                  </td>
-                  <td className="px-4 py-3 text-foreground">{o.customer_name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {o.payment_method === 'cod' ? 'COD' : 'Bank'}
-                  </td>
-                  <td className="px-4 py-3 capitalize text-muted-foreground">{o.status}</td>
-                  <td className="px-4 py-3 text-foreground">{formatPKR(o.total)}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{formatDate(o.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
+  if (error || !data || count == null) return <OrderList orders={null} />
+  return <OrderList orders={data} count={count} status={status} page={page} hasNext={start + PAGE_SIZE < count} />
 }
