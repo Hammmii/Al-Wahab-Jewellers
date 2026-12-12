@@ -65,6 +65,7 @@ export default async function ProductDetailPage({
       <Section spacing="tight" container={false}>
         <Container>
           <EmptyState
+            heading="h1"
             icon={<IconRing className="h-10 w-10" />}
             title={translations['product.notFound'][lang]}
             description={translations['product.notFoundDesc'][lang]}

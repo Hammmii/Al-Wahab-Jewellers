@@ -38,6 +38,7 @@ export default function CartPage() {
     return (
       <Section spacing="tight">
         <EmptyState
+          heading="h1"
           icon={<IconCart className="h-10 w-10" />}
           title={t('cart.empty')}
           description={t('cart.emptyDesc')}
@@ -102,7 +103,7 @@ export default function CartPage() {
                       className="h-10 w-10 rounded-none"
                       onClick={() => updateQuantity(item.productId, item.variantId, item.quantity - 1)}
                       disabled={item.quantity <= 1}
-                      aria-label={rtl ? 'مقدار کم کریں' : 'Decrease quantity'}
+                      aria-label={rtl ? `مقدار کم کریں: ${item.name}` : `Decrease quantity for ${item.name}`}
                     >
                       −
                     </Button>
@@ -112,7 +113,7 @@ export default function CartPage() {
                       size="icon"
                       className="h-10 w-10 rounded-none"
                       onClick={() => updateQuantity(item.productId, item.variantId, item.quantity + 1)}
-                      aria-label={rtl ? 'مقدار بڑھائیں' : 'Increase quantity'}
+                      aria-label={rtl ? `مقدار بڑھائیں: ${item.name}` : `Increase quantity for ${item.name}`}
                     >
                       +
                     </Button>

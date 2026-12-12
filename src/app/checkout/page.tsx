@@ -1,7 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { clearOrderReceipt, rememberOrderReceipt } from '@/lib/stores/order-receipt'
+import { PAYMENT_PROOF_MAX_BYTES, PAYMENT_PROOF_MAX_MB } from '@/lib/payment-proof'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
@@ -34,6 +37,7 @@ const priceChange = z.object({
 
 export default function CheckoutPage() {
   const hydrated = useHydrated()
+  const router = useRouter()
   const { t, rtl } = useLang()
   const { toast } = useToast()
   const items = useCart((s) => s.items)
@@ -53,6 +57,18 @@ export default function CheckoutPage() {
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: { paymentMethod: 'cod' },
   })
+
+  const uploadedProof = useRef<{ file: File; path: string } | null>(null)
+  const orderIssue = useRef<HTMLDivElement>(null)
+  const [focusIssue, setFocusIssue] = useState(false)
+
+  useEffect(() => { clearOrderReceipt() }, [])
+  useEffect(() => {
+    if (focusIssue && orderIssue.current) {
+      orderIssue.current.focus()
+      setFocusIssue(false)
+    }
+  }, [focusIssue, priceState, previousTotal])
 
   const paymentMethod = watch('paymentMethod')
 
@@ -92,11 +108,12 @@ export default function CheckoutPage() {
   }, [applyPriceChange, hydrated, items, attempt])
 
   const uploadPaymentProof = async (file: File): Promise<string | null> => {
+    if (uploadedProof.current?.file === file) return uploadedProof.current.path
     const formData = new FormData()
     formData.set('file', file)
     const res = await fetch('/api/upload/payment-proof', { method: 'POST', body: formData })
     const json = await res.json().catch(() => ({}))
-    if (!res.ok || !json.success) {
+    if (!res.ok || !json.success || typeof json.path !== 'string') {
       toast({
         title: t('order.uploadFailed'),
         description: json.message || t('order.uploadFailed'),
@@ -104,7 +121,8 @@ export default function CheckoutPage() {
       })
       return null
     }
-    return json.path as string
+    uploadedProof.current = { file, path: json.path }
+    return json.path
   }
 
   const placeOrder = async (data: CheckoutFormInput) => {
@@ -147,31 +165,29 @@ export default function CheckoutPage() {
     const json = await res.json().catch(() => ({}))
 
     if (!res.ok || !json.success) {
-      if (applyPriceChange(json)) return
-      if (json.error === 'variant_not_found') setPriceState('unavailable')
-      const title =
-        json.error === 'insufficient_stock'
-          ? t('order.stockError')
-          : json.error === 'variant_not_found'
-            ? t('order.unavailableError')
-            : t('order.orderFailed')
+      if (applyPriceChange(json)) {
+        setFocusIssue(true)
+        return
+      }
+      if (json.error === 'insufficient_stock' || json.error === 'variant_not_found') {
+        setPriceState(json.error === 'insufficient_stock' ? 'stock' : 'unavailable')
+        setFocusIssue(true)
+        return
+      }
+      if (json.error === 'invalid_payment_proof') uploadedProof.current = null
       toast({
-        title,
+        title: json.error === 'invalid_payment_proof' ? t('order.uploadFailed') : t('order.orderFailed'),
         description: json.message,
         variant: 'destructive',
       })
       return
     }
 
-    if (typeof json.orderNumber === 'string') {
-      try {
-        sessionStorage.setItem('alwahab-order-number', json.orderNumber)
-      } catch {
-        // The confirmation also works when browser storage is disabled.
-      }
+    if (typeof json.orderNumber === 'string' && /^[A-F0-9]{8}$/.test(json.orderNumber)) {
+      rememberOrderReceipt({ orderNumber: json.orderNumber, paymentMethod: data.paymentMethod })
     }
     clear()
-    window.location.replace('/checkout/success')
+    router.replace('/checkout/success')
   }
 
   const onSubmit = async (data: CheckoutFormInput) => {
@@ -196,6 +212,7 @@ export default function CheckoutPage() {
     return (
       <Section spacing="tight">
         <EmptyState
+          heading="h1"
           icon={<IconCart className="h-10 w-10" />}
           title={t('order.nothingToCheckout')}
           description={t('cart.emptyDesc')}
@@ -282,10 +299,10 @@ export default function CheckoutPage() {
                     accept="image/jpeg,image/png,image/webp,application/pdf"
                     onChange={(e) => {
                       const file = e.target.files?.[0]
-                      if (file && file.size > 5 * 1024 * 1024) {
+                      if (file && file.size > PAYMENT_PROOF_MAX_BYTES) {
                         e.target.value = ''
                         setPaymentProofFile(null)
-                        toast({ title: rtl ? 'فائل 5 ایم بی سے زیادہ ہے' : 'Choose a file up to 5 MB', variant: 'destructive' })
+                        toast({ title: rtl ? `فائل ${PAYMENT_PROOF_MAX_MB} ایم بی سے زیادہ ہے` : `Choose a file up to ${PAYMENT_PROOF_MAX_MB} MB`, variant: 'destructive' })
                         return
                       }
                       setPaymentProofFile(file ?? null)
@@ -295,7 +312,7 @@ export default function CheckoutPage() {
                 {paymentProofFile ? (
                   <p className="mt-2 break-all text-xs text-muted-foreground">{paymentProofFile.name}</p>
                 ) : (
-                  <p className="mt-2 text-xs text-muted-foreground">{t('order.paymentProofDesc')} · JPG, PNG, WebP, PDF · ≤ 5 MB</p>
+                  <p className="mt-2 text-xs text-muted-foreground">{t('order.paymentProofDesc')} · JPG, PNG, WebP, PDF · ≤ {PAYMENT_PROOF_MAX_MB} MB</p>
                 )}
               </div>
             )}
@@ -331,8 +348,14 @@ export default function CheckoutPage() {
               <span className="text-primary">{formatPKR(subtotal)}</span>
             </div>
             {priceState === 'checking' && <p role="status" className="mt-3 text-sm">{rtl ? 'قیمتوں کی تصدیق جاری ہے…' : 'Checking current prices…'}</p>}
-            {priceState === 'stock' && <p role="alert" className="mt-3 text-sm text-rose-300">{t('order.stockError')}</p>}
-            {priceState === 'unavailable' && <p role="alert" className="mt-3 text-sm text-destructive">{t('order.unavailableError')}</p>}
+            {(priceState === 'stock' || priceState === 'unavailable') && (
+              <div ref={orderIssue} tabIndex={-1} role="alert" className="mt-4 scroll-mt-24 rounded-lg border border-rose-300/30 p-3 text-sm text-rose-300">
+                <p>{t(priceState === 'stock' ? 'order.stockError' : 'order.unavailableError')}</p>
+                <Link href="/cart" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                  {rtl ? 'ٹوکری میں واپس جائیں' : 'Return to cart'}
+                </Link>
+              </div>
+            )}
             {priceState === 'failed' && (
               <div role="alert" className="mt-3 text-sm">
                 <p>{rtl ? 'قیمتوں کی تصدیق نہیں ہو سکی۔' : 'We could not check current prices.'}</p>
@@ -341,8 +364,8 @@ export default function CheckoutPage() {
                 </Button>
               </div>
             )}
-            {previousTotal != null && (
-              <div role="alert" className="mt-4 rounded-lg border border-primary/50 bg-primary/5 p-3 text-sm">
+            {previousTotal != null && priceState !== 'stock' && priceState !== 'unavailable' && (
+              <div ref={orderIssue} tabIndex={-1} role="alert" className="mt-4 scroll-mt-24 rounded-lg border border-primary/50 bg-primary/5 p-3 text-sm">
                 <p>{rtl ? 'قیمتیں بدل گئی ہیں۔ براہ کرم نئی رقم چیک کریں۔' : 'Prices have changed. Please review the updated total.'}</p>
                 <p className="mt-1 text-muted-foreground">{rtl ? 'پہلے' : 'Previous total'} <bdi>{formatPKR(previousTotal)}</bdi></p>
                 <Button type="button" className="mt-2 w-full whitespace-normal px-1" disabled={priceState !== 'ready'} onClick={() => setPreviousTotal(null)}>
@@ -353,7 +376,7 @@ export default function CheckoutPage() {
             <Button type="submit" size="lg" className="mt-5 w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={isSubmitting || previousTotal != null || priceState !== 'ready'}>
               {isSubmitting ? t('order.placing') : t('order.placeOrder')}
             </Button>
-            <p className="mt-3 text-center text-xs text-muted-foreground">{t('order.confirmNote')}</p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">{rtl ? 'دکان آرڈر کی تصدیق کے لیے رابطہ کرے گی۔' : 'The shop will contact you to confirm your order.'}</p>
           </div>
         </div>
       </form>
