@@ -32,6 +32,12 @@ export default function GoldRateDisplay(props: Props) {
   )
 }
 
+function sourceLabel(source: GoldRate['source'], rtl: boolean) {
+  return source === 'manual'
+    ? (rtl ? 'دکان کا شائع کردہ ریٹ' : 'Published by the shop')
+    : (rtl ? 'خودکار فیڈ' : 'Automatic feed')
+}
+
 function GoldRates({ variant = 'default', className }: Props) {
   const { rates, isLoading, refresh } = useGoldRates()
   const { t, rtl } = useLang()
@@ -60,6 +66,7 @@ function GoldRates({ variant = 'default', className }: Props) {
                   <time dateTime={rate.effectiveAt} dir="ltr" className="block text-xs text-muted-foreground">
                     {pakistanTime.format(new Date(rate.effectiveAt))} PKT
                   </time>
+                  <span className="block text-xs text-muted-foreground">{sourceLabel(rate.source, rtl)}</span>
                 </div>
               ))}
             </div>
@@ -80,7 +87,7 @@ function GoldRates({ variant = 'default', className }: Props) {
               <DialogDescription>
                 {rtl
                   ? 'ریٹ پاکستانی روپے میں ہیں۔ ہر زیور کی قیمت الگ مقرر ہوتی ہے۔'
-                  : 'Market rates in PKR. Each finished piece is priced separately.'}
+                  : 'Reference gold rates in PKR. The price for a finished piece is shown on its own page.'}
               </DialogDescription>
               {!published.length && <p role="status">{isLoading ? t('gold.loading') : t('gold.unavailable')}</p>}
               {published.map((rate) => (
@@ -91,6 +98,7 @@ function GoldRates({ variant = 'default', className }: Props) {
                       {pakistanTime.format(new Date(rate.effectiveAt))} PKT
                     </time>
                   </div>
+                  <p className="mt-1 text-xs text-muted-foreground">{sourceLabel(rate.source, rtl)}</p>
                   <dl className="mt-2 flex flex-wrap justify-between gap-3 text-sm tabular-nums">
                     {[rate.ratePerTola, rate.ratePer10g, rate.ratePerGram].map((value, i) => (
                       <div key={i}>

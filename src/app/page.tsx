@@ -5,6 +5,7 @@ import { Hero } from '@/components/home/hero'
 import { HeroActions } from '@/components/home/hero-actions'
 import { FeaturedProducts } from '@/components/home/featured-products'
 import { HeritageSection } from '@/components/home/heritage-content'
+import { VisitSection } from '@/components/home/visit-section'
 import { Showcase } from '@/components/home/showcase'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
@@ -19,6 +20,7 @@ export default function Home() {
       </Suspense>
       <Section><HeritageSection /></Section>
       <Showcase />
+      <VisitSection />
     </>
   )
 }

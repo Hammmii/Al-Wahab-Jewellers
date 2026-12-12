@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { type Product, fromPrice, primaryImage } from '@/lib/domain'
+import { type Product, type MetalPurity, fromPrice, primaryImage } from '@/lib/domain'
 import { publicImageUrl } from '@/lib/storage'
 import { useCart, useWishlist } from '@/lib/stores/cart-wishlist-stores'
 import { useHydrated } from '@/lib/stores/use-hydrated'
@@ -12,7 +12,8 @@ import { IconCart, IconHeart, IconRing } from '@/components/icons'
 import { useLang } from '@/lib/i18n/language-context'
 import { useToast } from '@/hooks/use-toast'
 
-export function ProductCard({ product, className }: { product: Product; className?: string }) {
+export function ProductCard({ product, className, filterPurity }: { product: Product; className?: string; filterPurity?: MetalPurity }) {
+  const detailHref = `/collections/${product.slug}${filterPurity ? `?purity=${filterPurity}` : ''}`
   const addItem = useCart((s) => s.addItem)
   const toggle = useWishlist((s) => s.toggle)
   const saved = useWishlist((s) => s.ids.includes(product.id))
@@ -23,10 +24,12 @@ export function ProductCard({ product, className }: { product: Product; classNam
   const price = fromPrice(product)
   const src = image ? publicImageUrl(image.storagePath) : ''
   const variant = product.variants.length === 1 ? product.variants[0] : null
-  const purities = [...new Set(product.variants.map((v) => v.metalPurity.toUpperCase()))]
+  const purities = [...new Set(product.variants.map(variant => variant.metalPurity === 'silver'
+    ? (rtl ? 'چاندی' : 'Silver')
+    : variant.metalPurity.toUpperCase()))]
 
   const inCart = useCart((s) => s.items.find((item) => item.variantId === variant?.id)?.quantity ?? 0)
-  const canAdd = variant && variant.stock > inCart
+  const canAdd = !filterPurity && variant && variant.stock > inCart
 
   function add() {
     if (!variant || !canAdd) return
@@ -50,7 +53,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
         className,
       )}
     >
-      <Link href={`/collections/${product.slug}`} className="flex flex-1 flex-col rounded-xl">
+      <Link href={detailHref} className="flex flex-1 flex-col rounded-xl">
         <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-t-xl bg-card">
           {src ? (
             <Image
@@ -67,7 +70,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
         <div className="flex flex-1 flex-col gap-2 p-3 md:p-4">
           <h3 className="break-words font-headline text-base leading-snug md:text-xl">{product.name}</h3>
           <p className="text-xs text-muted-foreground">
-            {[product.metalType, ...purities].filter(Boolean).join(' · ')}
+            {purities.join(' · ') || product.metalType}
           </p>
           {product.variants.length > 0 && !product.variants.some(v => v.stock > 0) && (
             <span className="text-sm text-muted-foreground">{rtl ? 'دستیاب نہیں' : 'Out of stock'}</span>
@@ -89,7 +92,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
       <button
         type="button"
         onClick={() => toggle(product.id)}
-        aria-label={`${t('product.save')} · ${product.name}`}
+        aria-label={`${wished ? (rtl ? 'پسندیدہ فہرست سے ہٹائیں' : 'Remove from wishlist') : t('product.save')} · ${product.name}`}
         aria-pressed={wished}
         className="absolute end-2 top-2 grid h-11 w-11 place-items-center rounded-full bg-background/80 text-foreground hover:text-primary"
       >

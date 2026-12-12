@@ -15,11 +15,7 @@ import { IconRing } from '@/components/icons'
 
 const loadProduct = cache(getProductBySlug)
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const product = await loadProduct(slug)
   if (!product) {
@@ -30,8 +26,7 @@ export async function generateMetadata({
     }
   }
 
-  const imagePath =
-    product.images.find((i) => i.isPrimary)?.storagePath ?? product.images[0]?.storagePath
+  const imagePath = product.images.find((i) => i.isPrimary)?.storagePath ?? product.images[0]?.storagePath
   const imageUrl = imagePath ? publicImageUrl(imagePath) : null
 
   return {
@@ -55,11 +50,14 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ purity?: string | string[] }>
 }) {
   const { slug } = await params
-  const product = await loadProduct(slug)
+  const [{ purity }, product] = await Promise.all([searchParams, loadProduct(slug)])
+  const initialPurity = typeof purity === 'string' ? purity.toLowerCase() : undefined
 
   if (!product) {
     const lang = await getLangFromCookie()
@@ -90,12 +88,16 @@ export default async function ProductDetailPage({
         name={product.name}
         description={product.description}
         slug={product.slug}
-        inStock={product.variants.some(v => v.stock > 0)}
+        inStock={product.variants.some((v) => v.stock > 0)}
         price={price}
         imageUrls={product.images.map((i) => publicImageUrl(i.storagePath)).filter(Boolean)}
       />
       <Container>
-        <ProductDetail product={product} />
+        <ProductDetail
+          key={`${product.id}:${initialPurity ?? ''}`}
+          product={product}
+          initialPurity={initialPurity}
+        />
       </Container>
     </Section>
   )
