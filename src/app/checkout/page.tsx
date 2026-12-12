@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { cloneElement, useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { clearOrderReceipt, rememberOrderReceipt } from '@/lib/stores/order-receipt'
@@ -241,7 +241,7 @@ export default function CheckoutPage() {
                 <Input {...register('phone')} placeholder="0300 1234567" type="tel" dir="ltr" autoComplete="tel" />
               </Field>
               <Field label={t('order.email')} error={errors.email?.message}>
-                <Input type="email" dir="ltr" {...register('email')} autoComplete="email" />
+                <Input type="email" dir="ltr" {...register('email')} autoComplete="email" spellCheck={false} />
               </Field>
             </div>
           </div>
@@ -251,6 +251,9 @@ export default function CheckoutPage() {
             <div className="mt-4 grid gap-4">
               <Field label={t('order.addressLine')} error={errors.address?.line1?.message}>
                 <Input {...register('address.line1')} autoComplete="address-line1" />
+              </Field>
+              <Field label={rtl ? 'فلیٹ، منزل یا قریبی نشانی (اختیاری)' : 'Flat, floor or landmark (optional)'} error={errors.address?.line2?.message}>
+                <Input {...register('address.line2')} autoComplete="address-line2" maxLength={200} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t('order.city')} error={errors.address?.city?.message}>
@@ -358,10 +361,13 @@ export default function CheckoutPage() {
             )}
             {priceState === 'failed' && (
               <div role="alert" className="mt-3 text-sm">
-                <p>{rtl ? 'قیمتوں کی تصدیق نہیں ہو سکی۔' : 'We could not check current prices.'}</p>
-                <Button type="button" variant="outline" className="mt-2" onClick={() => setAttempt((value) => value + 1)}>
-                  {rtl ? 'دوبارہ کوشش کریں' : 'Try again'}
-                </Button>
+                <p>{rtl ? 'قیمتوں کی تصدیق نہیں ہو سکی۔ آپ کی ٹوکری محفوظ ہے۔' : 'We could not check current prices. Your cart is still saved.'}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={() => setAttempt(value => value + 1)}>
+                    {rtl ? 'دوبارہ کوشش کریں' : 'Try again'}
+                  </Button>
+                  <Button asChild variant="link"><Link href="/contact">{t('nav.contact')}</Link></Button>
+                </div>
               </div>
             )}
             {previousTotal != null && priceState !== 'stock' && priceState !== 'unavailable' && (
@@ -384,12 +390,22 @@ export default function CheckoutPage() {
   )
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+type LinkedInput = { id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }
+
+function Field({ label, error, children }: { label: string; error?: string; children: ReactElement<LinkedInput> }) {
+  const id = useId()
+  const { rtl } = useLang()
+  const errorId = `${id}-error`
+  const descriptions = [children.props['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ')
   return (
-    <label className="block min-w-0">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
-      {children}
-      {error ? <span role="alert" className="mt-1 block text-xs text-destructive">{error}</span> : null}
-    </label>
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+      {cloneElement(children, { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': descriptions || undefined })}
+      {error && (
+        <p id={errorId} className="mt-1 text-sm text-rose-300">
+          {rtl ? 'براہ کرم اس خانے میں درست معلومات درج کریں۔' : error}
+        </p>
+      )}
+    </div>
   )
 }

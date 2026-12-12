@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common'
 import { IconPurity } from '@/components/icons'
+import { phoneE164 } from '@/lib/format'
+import { siteConfig } from '@/lib/site'
 import { useLang } from '@/lib/i18n/language-context'
 import { readOrderReceipt } from '@/lib/stores/order-receipt'
 
@@ -14,6 +16,10 @@ export function CheckoutSuccess() {
   useEffect(() => {
     setReceipt(readOrderReceipt())
   }, [])
+
+  const enquiry = receipt
+    ? (rtl ? `میرا آرڈر نمبر ${receipt.orderNumber} ہے۔ براہ کرم اس کی موجودہ حالت بتا دیں۔` : `Could you confirm the status of order ${receipt.orderNumber}?`)
+    : undefined
 
   return (
     <div aria-live="polite" aria-busy={receipt === undefined}>
@@ -58,7 +64,12 @@ export function CheckoutSuccess() {
                 <Link href="/collections">{t('cta.continueShopping')}</Link>
               </Button>
               <Button asChild variant="outline">
-                <Link href="/contact">{t('nav.contact')}</Link>
+                {enquiry ? (
+                  <a href={`https://wa.me/${phoneE164(siteConfig.whatsapp).replace('+', '')}?text=${encodeURIComponent(enquiry)}`}
+                    target="_blank" rel="noopener noreferrer">
+                    {rtl ? 'واٹس ایپ پر آرڈر پوچھیں' : 'Ask about this order'}
+                  </a>
+                ) : <Link href="/contact">{t('nav.contact')}</Link>}
               </Button>
             </div>
           }
