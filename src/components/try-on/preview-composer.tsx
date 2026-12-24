@@ -223,18 +223,18 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
         </div>
         <label className="block text-sm">
           {t('field.name')}
-          <Input className="mt-1.5" name="name" autoComplete="name" required maxLength={80} aria-invalid={error === 'name'} />
+          <Input className="mt-1.5" name="name" autoComplete="name" required maxLength={80} aria-invalid={error === 'name'} aria-describedby={error === 'name' ? 'quote-error' : undefined} />
         </label>
         <label className="block text-sm">
           {t('field.phone')}
-          <Input className="mt-1.5" name="phone" dir="ltr" type="tel" autoComplete="tel" required placeholder="0300 1234567" aria-invalid={error === 'phone'} />
+          <Input className="mt-1.5" name="phone" dir="ltr" type="tel" autoComplete="tel" required placeholder="0300 1234567" aria-invalid={error === 'phone'} aria-describedby={error === 'phone' ? 'quote-error' : undefined} />
         </label>
         <label className="block text-sm">
           {t('field.email')} {rtl ? '(اختیاری)' : '(optional)'}
-          <Input className="mt-1.5" name="email" dir="ltr" type="email" autoComplete="email" aria-invalid={error === 'email'} />
+          <Input className="mt-1.5" name="email" dir="ltr" type="email" autoComplete="email" aria-invalid={error === 'email'} aria-describedby={error === 'email' ? 'quote-error' : undefined} />
         </label>
         {error && (
-          <p role="alert" className="text-sm">
+          <p id="quote-error" role="alert" className="text-sm">
             {error === 'phone' ? (rtl ? 'درست پاکستانی موبائل نمبر درج کریں۔' : 'Enter a Pakistani mobile number.')
               : error === 'name' ? (rtl ? 'نام کے کم از کم دو حروف درج کریں۔' : 'Enter at least two characters for your name.')
               : error === 'email' ? (rtl ? 'درست ای میل درج کریں۔' : 'Enter a valid email address.')

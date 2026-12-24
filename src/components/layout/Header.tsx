@@ -30,7 +30,7 @@ export function Header() {
   const wishlistCount = useWishlistCount()
   const { t, rtl } = useLang()
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return null
-  const menu = rtl ? 'مینو' : 'Menu'
+  const menu = t('nav.menu')
   const actions = [
     { href: '/wishlist', label: t('nav.wishlist'), Icon: IconHeart, count: wishlistCount },
     { href: '/cart', label: t('nav.cart'), Icon: IconCart, count: cartCount },
@@ -66,7 +66,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/95 backdrop-blur-md">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-2 focus:z-10 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
-        {rtl ? 'مرکزی مواد پر جائیں' : 'Skip to content'}
+        {t('nav.skipToContent')}
       </a>
       <div className="container flex h-16 items-center justify-between gap-1">
         <Brand compact />

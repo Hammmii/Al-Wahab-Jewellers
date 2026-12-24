@@ -52,7 +52,7 @@ export function Footer() {
                   {siteConfig.contacts.map((contact) => (
                     <p key={contact.phone} className="flex flex-wrap items-center justify-between gap-x-3">
                       <span className="text-muted-foreground">{contact.name}</span>
-                      <a href={`tel:${phoneE164(contact.phone)}`} dir="ltr" className="inline-flex min-h-9 items-center text-primary hover:underline">
+                      <a href={`tel:${phoneE164(contact.phone)}`} dir="ltr" className="inline-flex min-h-11 items-center text-primary hover:underline">
                         {formatPhoneDisplay(contact.phone)}
                       </a>
                     </p>

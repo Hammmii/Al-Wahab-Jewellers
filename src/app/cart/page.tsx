@@ -100,7 +100,7 @@ export default function CartPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-10 w-10 rounded-none"
+                      className="h-11 w-11 rounded-none"
                       onClick={() => updateQuantity(item.productId, item.variantId, item.quantity - 1)}
                       disabled={item.quantity <= 1}
                       aria-label={rtl ? `مقدار کم کریں: ${item.name}` : `Decrease quantity for ${item.name}`}
@@ -111,7 +111,7 @@ export default function CartPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-10 w-10 rounded-none"
+                      className="h-11 w-11 rounded-none"
                       onClick={() => updateQuantity(item.productId, item.variantId, item.quantity + 1)}
                       aria-label={rtl ? `مقدار بڑھائیں: ${item.name}` : `Increase quantity for ${item.name}`}
                     >
@@ -121,7 +121,7 @@ export default function CartPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-10 px-2 text-muted-foreground hover:text-destructive"
+                    className="h-11 px-2 text-muted-foreground hover:text-destructive"
                     onClick={() => removeItem(item.productId, item.variantId)}
                   >
                     {t('cart.remove')}

@@ -9,6 +9,8 @@ export const translations = {
   'home.intro': { en: 'Handcrafted gold jewellery from our family workshop in Multan. Explore the collection or commission your own piece.', ur: 'ملتان میں ہمارے خاندان کے ہاتھ سے بنے سونے کے زیورات دیکھیں یا اپنی پسند کا زیور بنوائیں۔' },
   'product.details': { en: 'View piece', ur: 'تفصیل دیکھیں' },
   'product.added': { en: 'Added to cart', ur: 'کارٹ میں شامل ہو گیا' },
+  'nav.menu': { en: 'Menu', ur: 'مینو' },
+  'nav.skipToContent': { en: 'Skip to content', ur: 'مرکزی مواد پر جائیں' },
   'nav.home': { en: 'Home', ur: 'صفحہ اول' },
   'nav.collections': { en: 'Collections', ur: 'مجموعہ' },
   'nav.customDesign': { en: 'Create Your Design', ur: 'اپنا ڈیزائن بنوائیں' },

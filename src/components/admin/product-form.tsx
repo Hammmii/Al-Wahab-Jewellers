@@ -180,7 +180,7 @@ export function ProductForm({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
             >
               <option value="">{rtl ? 'کوئی نہیں' : 'None'}</option>
               {categories.map((c) => (
@@ -193,7 +193,7 @@ export function ProductForm({
             <select
               value={collectionId}
               onChange={(e) => setCollectionId(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
             >
               <option value="">{rtl ? 'کوئی نہیں' : 'None'}</option>
               {collections.map((c) => (
@@ -230,7 +230,7 @@ export function ProductForm({
               <select
                 value={v.metalPurity}
                 onChange={(e) => updateVariant(i, { metalPurity: e.target.value as MetalPurity })}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {PURITIES.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>

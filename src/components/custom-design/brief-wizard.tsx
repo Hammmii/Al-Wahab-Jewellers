@@ -3,7 +3,7 @@
 import { ShopContact } from '@/components/common/shop-contact'
 
 
-import { useEffect, useRef, useState } from 'react'
+import { cloneElement, useEffect, useId, useRef, useState, type ReactElement } from 'react'
 import Link from 'next/link'
 import { z } from 'zod'
 import { useLang } from '@/lib/i18n/language-context'
@@ -212,12 +212,12 @@ export function BriefWizard() {
           {step === 0 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label>{rtl ? 'آپ کیا بنوانا چاہتے ہیں؟' : 'What are we creating?'}</Label>
-                <Chips value={brief.pieceType} options={PIECE_TYPES} onPick={(v) => set({ pieceType: v })} />
+                <Label id="brief-piece-label">{rtl ? 'آپ کیا بنوانا چاہتے ہیں؟' : 'What are we creating?'}</Label>
+                <Chips labelledBy="brief-piece-label" value={brief.pieceType} options={PIECE_TYPES} onPick={(v) => set({ pieceType: v })} />
               </div>
               <div>
-                <Label>{rtl ? 'موقع' : 'Occasion'}</Label>
-                <Chips value={brief.occasion} options={OCCASIONS} onPick={(v) => set({ occasion: v })} />
+                <Label id="brief-occasion-label">{rtl ? 'موقع' : 'Occasion'}</Label>
+                <Chips labelledBy="brief-occasion-label" value={brief.occasion} options={OCCASIONS} onPick={(v) => set({ occasion: v })} />
               </div>
               <label className="block">
                 <Label>{rtl ? 'اپنے الفاظ میں (اختیاری)' : 'In your words (optional)'}</Label>
@@ -230,8 +230,8 @@ export function BriefWizard() {
           {step === 1 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label>{rtl ? 'دھات اور قیراط' : 'Metal & karat'}</Label>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <Label id="brief-metal-label">{rtl ? 'دھات اور قیراط' : 'Metal & karat'}</Label>
+                <div role="group" aria-labelledby="brief-metal-label" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {METALS.map((m) => (
                     <button
                       key={m.id}
@@ -250,8 +250,8 @@ export function BriefWizard() {
                 </div>
               </div>
               <div>
-                <Label>{rtl ? 'پتھر منتخب کریں' : 'Gemstones (select any)'}</Label>
-                <MultiChips value={brief.gems} options={GEMS} onToggle={(v) => set({ gems: brief.gems.includes(v) ? brief.gems.filter((g) => g !== v) : v === 'None' ? [v] : [...brief.gems.filter((g) => g !== 'None'), v] })} />
+                <Label id="brief-gems-label">{rtl ? 'پتھر منتخب کریں' : 'Gemstones (select any)'}</Label>
+                <MultiChips labelledBy="brief-gems-label" value={brief.gems} options={GEMS} onToggle={(v) => set({ gems: brief.gems.includes(v) ? brief.gems.filter((g) => g !== v) : v === 'None' ? [v] : [...brief.gems.filter((g) => g !== 'None'), v] })} />
               </div>
             </div>
           ) : null}
@@ -260,20 +260,20 @@ export function BriefWizard() {
           {step === 2 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label>{rtl ? 'بجٹ (روپے)' : 'Budget range'}</Label>
-                <Chips value={budget?.label ?? ''} options={BUDGETS.map((b) => b.label)} onPick={(v) => set({ budget: BUDGETS.find((b) => b.label === v)?.id ?? '' })} />
+                <Label id="brief-budget-label">{rtl ? 'بجٹ (روپے)' : 'Budget range'}</Label>
+                <Chips labelledBy="brief-budget-label" value={budget?.label ?? ''} options={BUDGETS.map((b) => b.label)} onPick={(v) => set({ budget: BUDGETS.find((b) => b.label === v)?.id ?? '' })} />
               </div>
               <div>
-                <Label>{rtl ? 'وقت' : 'Timeline'}</Label>
-                <Chips value={brief.timeline} options={TIMELINES} onPick={(v) => set({ timeline: v })} />
+                <Label id="brief-timeline-label">{rtl ? 'وقت' : 'Timeline'}</Label>
+                <Chips labelledBy="brief-timeline-label" value={brief.timeline} options={TIMELINES} onPick={(v) => set({ timeline: v })} />
                 {needsDate && (
                   <Input type="date" className="mt-3 min-h-11 max-w-xs" required aria-label={rtl ? 'مطلوبہ تاریخ' : 'Preferred date'}
                     value={brief.date} onChange={(e) => set({ date: e.target.value })} />
                 )}
               </div>
               <div>
-                <Label>{rtl ? 'سونا کہاں سے لیں گے؟' : 'Metal sourcing'}</Label>
-                <Chips
+                <Label id="brief-sourcing-label">{rtl ? 'سونا کہاں سے لیں گے؟' : 'Metal sourcing'}</Label>
+                <Chips labelledBy="brief-sourcing-label"
                   value={brief.sourcing}
                   options={['Buy gold from Al-Wahab at today’s rate', 'Exchange my old jewellery']}
                   onPick={(v) => set({ sourcing: v })}
@@ -338,16 +338,20 @@ export function BriefWizard() {
 }
 
 /* ── small helpers ───────────────────────────────────────────── */
-function Label({ children }: { children: React.ReactNode }) {
-  return <span className="mb-2.5 block text-sm font-medium text-foreground">{children}</span>
+function Label({ id, children }: { id?: string; children: React.ReactNode }) {
+  return <span id={id} className="mb-2.5 block text-sm font-medium text-foreground">{children}</span>
 }
-function FormField({ label, error, children }: { label: string; error?: string | false; children: React.ReactNode }) {
+type LinkedInput = { id?: string; 'aria-describedby'?: string }
+function FormField({ label, error, children }: { label: string; error?: string | false; children: ReactElement<LinkedInput> }) {
+  const generatedId = useId()
+  const id = children.props.id ?? generatedId
+  const errorId = `${id}-error`
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
-      {children}
-      {error && <span role="alert" className="text-sm text-rose-300">{error}</span>}
-    </label>
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+      {cloneElement(children, { id, 'aria-describedby': error ? errorId : undefined })}
+      {error && <span id={errorId} role="alert" className="text-sm text-rose-300">{error}</span>}
+    </div>
   )
 }
 function Row({ label, value }: { label: string; value?: string }) {
@@ -359,10 +363,10 @@ function Row({ label, value }: { label: string; value?: string }) {
     </div>
   )
 }
-function Chips({ value, options, onPick }: { value: string; options: string[]; onPick: (v: string) => void }) {
+function Chips({ labelledBy, value, options, onPick }: { labelledBy: string; value: string; options: string[]; onPick: (v: string) => void }) {
   const { rtl } = useLang()
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o}
@@ -380,10 +384,10 @@ function Chips({ value, options, onPick }: { value: string; options: string[]; o
     </div>
   )
 }
-function MultiChips({ value, options, onToggle }: { value: string[]; options: string[]; onToggle: (v: string) => void }) {
+function MultiChips({ labelledBy, value, options, onToggle }: { labelledBy: string; value: string[]; options: string[]; onToggle: (v: string) => void }) {
   const { rtl } = useLang()
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o}

@@ -3,7 +3,7 @@
 import { ShopContact } from '@/components/common/shop-contact'
 
 
-import { useState } from 'react'
+import { cloneElement, useId, useState, type ReactElement } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
@@ -87,12 +87,16 @@ export function ContactForm() {
   )
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+type LinkedInput = { id?: string; 'aria-describedby'?: string }
+
+function Field({ label, error, children }: { label: string; error?: string; children: ReactElement<LinkedInput> }) {
+  const id = useId()
+  const errorId = `${id}-error`
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>
-      {children}
-      {error ? <span role="alert" className="mt-1 block text-sm text-rose-300">{error}</span> : null}
-    </label>
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+      {cloneElement(children, { id, 'aria-describedby': error ? errorId : undefined })}
+      {error ? <span id={errorId} role="alert" className="mt-1 block text-sm text-rose-300">{error}</span> : null}
+    </div>
   )
 }
