@@ -11,12 +11,11 @@ export function LanguageToggle({ className, expanded = false }: { className?: st
       {!expanded && (
         <button
           type="button"
-          lang={rtl ? 'en' : 'ur'}
-          aria-label={rtl ? 'Switch to English' : 'اردو منتخب کریں'}
+          aria-label={rtl ? 'انگریزی منتخب کریں' : 'Switch to Urdu'}
           onClick={toggle}
           className="h-11 min-w-11 rounded-lg font-urduBody text-primary hover:bg-secondary sm:hidden"
         >
-          {rtl ? 'EN' : 'اردو'}
+          <span lang={rtl ? 'en' : 'ur'}>{rtl ? 'EN' : 'اردو'}</span>
         </button>
       )}
       <div

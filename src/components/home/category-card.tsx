@@ -27,7 +27,7 @@ interface CategoryCardProps {
 /**
  * Premium, reusable category card.
  * Tall, with a faceted gold gradient backdrop, a large watermark icon,
- * a refined gold frame, and a hover reveal ("Shop now"). Takes a serializable
+ * a refined gold frame, and a visible "Shop now" link. Takes a serializable
  * icon KEY (not a component) so it can be rendered from server components.
  */
 export function CategoryCard({ href, nameKey, descKey, icon, className }: CategoryCardProps) {
@@ -65,8 +65,8 @@ export function CategoryCard({ href, nameKey, descKey, icon, className }: Catego
       <div className="relative z-10">
         <h3 className="font-headline text-2xl text-foreground">{t(nameKey)}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{t(descKey)}</p>
-        <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-luxury text-primary opacity-0 transition-all duration-500 group-hover:opacity-100">
-          {t('cat.shopNow')} <span aria-hidden>→</span>
+        <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-luxury text-primary">
+          {t('cat.shopNow')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
         </span>
       </div>
     </Link>

@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/toaster";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
 import { LanguageProvider } from "@/lib/i18n/language-context";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import { getLangFromCookie } from "@/lib/i18n/lang-cookie";
 
 // The Latin and Urdu subsets ship with the application, including during offline builds.
@@ -31,6 +32,7 @@ const fontUrduDisplay = localFont({
   variable: "--font-urdu-display",
   display: "swap",
   adjustFontFallback: false,
+  preload: false,
 });
 
 const fontUrduBody = localFont({
@@ -39,6 +41,7 @@ const fontUrduBody = localFont({
   variable: "--font-urdu-body",
   display: "swap",
   adjustFontFallback: false,
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -97,14 +100,14 @@ export default async function RootLayout({
           fontUrduBody.variable
         )}
       >
-        <LanguageProvider initialLang={lang}>
+        <MotionProvider><LanguageProvider initialLang={lang}>
           <div className="relative flex min-h-screen flex-col">
             <Header />
             <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
             <Footer />
           </div>
           <Toaster />
-        </LanguageProvider>
+        </LanguageProvider></MotionProvider>
       </body>
     </html>
   );

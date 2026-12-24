@@ -1,17 +1,13 @@
 import { cache } from 'react'
-import { getLangFromCookie } from '@/lib/i18n/lang-cookie'
-import { translations } from '@/lib/i18n/translations'
-import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Button } from '@/components/ui/button'
-import { Container, EmptyState, Section } from '@/components/common'
+import { notFound } from 'next/navigation'
+import { Container, Section } from '@/components/common'
 import { ProductDetail } from '@/components/products/product-detail'
 import { ProductJsonLd } from '@/components/seo/json-ld'
 import { getProductBySlug } from '@/lib/data/products'
 import { publicImageUrl } from '@/lib/storage'
 import { fromPrice } from '@/lib/domain'
 import { siteConfig } from '@/lib/site'
-import { IconRing } from '@/components/icons'
 
 const loadProduct = cache(getProductBySlug)
 
@@ -59,26 +55,7 @@ export default async function ProductDetailPage({
   const [{ purity }, product] = await Promise.all([searchParams, loadProduct(slug)])
   const initialPurity = typeof purity === 'string' ? purity.toLowerCase() : undefined
 
-  if (!product) {
-    const lang = await getLangFromCookie()
-    return (
-      <Section spacing="tight" container={false}>
-        <Container>
-          <EmptyState
-            heading="h1"
-            icon={<IconRing className="h-10 w-10" />}
-            title={translations['product.notFound'][lang]}
-            description={translations['product.notFoundDesc'][lang]}
-            action={
-              <Button asChild>
-                <Link href="/collections">{translations['product.backToCollection'][lang]}</Link>
-              </Button>
-            }
-          />
-        </Container>
-      </Section>
-    )
-  }
+  if (!product) notFound()
 
   const price = fromPrice(product)
 

@@ -21,9 +21,9 @@ export async function POST(request: NextRequest) {
     // Persist (no-op until Supabase is configured).
     const submissionId = await saveContactSubmission(data);
 
-    // Notify the shop. No-op until RESEND_API_KEY is set.
+    // Notify the shop. Skipped unless RESEND_API_KEY, MAIL_FROM and NOTIFY_EMAIL are set.
     const email = await sendEmail({
-      to: process.env.NOTIFY_EMAIL ?? 'owner@alwahabjewellers.com',
+      to: process.env.NOTIFY_EMAIL ?? '',
       subject: `New enquiry from ${data.name}`,
       react: ContactNotificationEmail(data),
     }).catch(() => ({ id: null }));

@@ -9,8 +9,8 @@ export function Brand({ compact = false }: { compact?: boolean }) {
         <path d="M50,2.5 L50,97.5 M2.5,50 L97.5,50" stroke="currentColor" strokeWidth="1.25" opacity="0.5" />
         <text x="50" y="60" textAnchor="middle" fontFamily="var(--font-display), serif" fontSize="34" fill="currentColor">AW</text>
       </svg>
-      <span lang="en" className="font-headline text-lg font-semibold tracking-tight sm:text-xl">Al-Wahab</span>
-      <span lang="ur" className={cn('font-urdu text-gold-shimmer text-xl', compact && 'hidden md:inline-block')}>الوہاب جیولرز</span>
+      <span lang="en" className={cn("font-headline text-lg font-semibold tracking-tight sm:text-xl", compact && "[.lang-ur_&]:hidden md:[.lang-ur_&]:inline")}>Al-Wahab</span>
+      <span lang="ur" className={cn('font-urdu text-gold-shimmer text-xl', compact && 'hidden md:inline-block [.lang-ur_&]:inline-block')}>الوہاب جیولرز</span>
     </Link>
   )
 }

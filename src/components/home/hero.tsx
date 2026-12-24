@@ -15,7 +15,7 @@ export function Hero() {
           src="/Ring2.jpg"
           alt={rtl ? 'نگینوں والی سونے کی انگوٹھی' : 'Gold ring with a cluster of faceted stones'}
           fill
-          priority
+          preload
           sizes="(min-width: 768px) 63vw, 100vw"
           className="hero-jewel object-cover"
         />

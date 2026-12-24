@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   // The preview stays on the device. Email is the only delivery channel for quotes.
   const details = result.data
   const notification = await sendEmail({
-    to: process.env.NOTIFY_EMAIL ?? 'owner@alwahabjewellers.com',
+    to: process.env.NOTIFY_EMAIL ?? '',
     subject: `Virtual try-on request for ${details.ringId}`,
     react: VirtualTryOnNotificationEmail(details),
   }).catch(() => null)

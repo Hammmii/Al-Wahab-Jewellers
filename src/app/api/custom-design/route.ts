@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
       budget: data.budget?.toString() ?? '',
     });
 
-    // Notify the shop. No-op until RESEND_API_KEY is set.
+    // Notify the shop. Skipped unless RESEND_API_KEY, MAIL_FROM and NOTIFY_EMAIL are set.
     const email = await sendEmail({
-      to: process.env.NOTIFY_EMAIL ?? 'owner@alwahabjewellers.com',
+      to: process.env.NOTIFY_EMAIL ?? '',
       subject: `Custom design request from ${data.name}`,
       react: CustomDesignNotificationEmail({
         name: data.name,

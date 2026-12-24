@@ -59,8 +59,6 @@ export const translations = {
   'product.madeToOrder': { en: 'Made to order', ur: 'آرڈر پر تیار' },
   'product.available': { en: 'available', ur: 'دستیاب' },
   'product.notFound': { en: 'Piece not found', ur: 'شے نہیں ملی' },
-  'product.notFoundDesc': { en: 'This piece is not available. It may have moved or sold.', ur: 'یہ شے دستیاب نہیں۔' },
-  'product.backToCollection': { en: 'Back to Collection', ur: 'مجموعے پر واپس' },
   'product.collection': { en: 'Collection', ur: 'مجموعہ' },
 
   // Not found

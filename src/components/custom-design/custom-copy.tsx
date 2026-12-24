@@ -24,7 +24,7 @@ export function CustomHero() {
   const t = useT()
   return (
     <section className="relative isolate overflow-hidden border-b border-border py-12 md:py-20">
-      <Image src="/showcase.jpg" alt="" priority fill sizes="100vw" className="-z-20 object-cover object-center" />
+      <Image src="/showcase.jpg" alt="" preload fill sizes="100vw" className="-z-20 object-cover object-center" />
       <div className="absolute inset-0 -z-10 bg-background/75 md:bg-gradient-to-r md:from-background md:via-background/80 md:to-background/25 rtl:md:bg-gradient-to-l" />
       <div className="container">
         <Reveal y={16}>

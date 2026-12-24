@@ -9,7 +9,7 @@ export const siteConfig = {
   description:
     'A family-run gold atelier in Multan’s Sarafa Bazar. Genuine gold, hand-finished jewellery, and bespoke commissions.',
   locale: 'en_PK',
-  shareImage: '/Necklace.jpg',
+  shareImage: '/og-share.jpg',
   address: {
     street: 'Sarafa Bazar, Shop #2',
     city: 'Multan',

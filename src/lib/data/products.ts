@@ -114,6 +114,7 @@ function groupBy<T, K extends string | number>(items: T[], keyFn: (item: T) => K
 async function attachVariantsAndImages(
   supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>,
   products: RawProduct[],
+  { strict = false }: { strict?: boolean } = {},
 ): Promise<Product[]> {
   if (products.length === 0) return []
 
@@ -129,7 +130,11 @@ async function attachVariantsAndImages(
         .order('position', { ascending: true }),
     ])
 
-  if (variantsError) logQueryError('attachVariants', variantsError)
+  if (variantsError) {
+    logQueryError('attachVariants', variantsError)
+    // A product page must never show "no variants" (wrong stock/price data) after a read failure.
+    if (strict) throw new Error('attachVariants failed')
+  }
   if (imagesError) logQueryError('attachImages', imagesError)
 
   const variantsByProduct = groupBy<RawVariant, string>(variants ?? [], (v) => v.product_id)
@@ -242,14 +247,15 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     .eq('is_active', true)
     .maybeSingle()
 
+  // A query failure must surface as an error (error.tsx), not as a missing product (404).
   if (error) {
     logQueryError('getProductBySlug', error)
-    return null
+    throw new Error('getProductBySlug failed')
   }
   if (!data) return null
 
   const product = data as RawProduct
-  const [productWithRelations] = await attachVariantsAndImages(supabase, [product])
+  const [productWithRelations] = await attachVariantsAndImages(supabase, [product], { strict: true })
   return productWithRelations ?? null
 }
 

@@ -12,7 +12,7 @@ import { IconCart, IconHeart, IconRing } from '@/components/icons'
 import { useLang } from '@/lib/i18n/language-context'
 import { useToast } from '@/hooks/use-toast'
 
-export function ProductCard({ product, className, filterPurity }: { product: Product; className?: string; filterPurity?: MetalPurity }) {
+export function ProductCard({ product, className, filterPurity, preload = false }: { product: Product; className?: string; filterPurity?: MetalPurity; preload?: boolean }) {
   const detailHref = `/collections/${product.slug}${filterPurity ? `?purity=${filterPurity}` : ''}`
   const addItem = useCart((s) => s.addItem)
   const toggle = useWishlist((s) => s.toggle)
@@ -60,6 +60,7 @@ export function ProductCard({ product, className, filterPurity }: { product: Pro
               src={src}
               alt={image?.altText ?? product.name}
               fill
+              preload={preload}
               sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
               className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
             />

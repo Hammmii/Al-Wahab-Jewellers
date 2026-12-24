@@ -91,7 +91,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
       </section>
       {matches.length ? (
         <div className={`grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 ${matches.length > 3 ? 'lg:grid-cols-4' : 'mx-auto max-w-5xl'}`}>
-          {matches.map(product => <ProductCard key={product.id} product={product} filterPurity={purity} />)}
+          {matches.map((product, index) => <ProductCard key={product.id} product={product} filterPurity={purity} preload={index === 0} />)}
         </div>
       ) : (
         <div className="px-3 py-11 text-center">

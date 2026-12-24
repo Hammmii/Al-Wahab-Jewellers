@@ -58,7 +58,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                   sizes="(min-width: 1440px) 680px, (min-width: 768px) 51vw, 94vw"
                   fill
                   className="object-contain"
-                  priority={active === 0}
+                  preload={active === 0}
                   draggable={false}
                 />
               </TransformComponent>

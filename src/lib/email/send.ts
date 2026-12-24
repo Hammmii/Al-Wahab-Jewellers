@@ -25,11 +25,11 @@ export async function sendEmail({
   react: ReactElement
 }): Promise<{ id: string | null; skipped?: boolean; error?: unknown }> {
   const resend = getEmailClient()
-  const from =
-    process.env.MAIL_FROM ?? 'Al-Wahab Jewellers <noreply@alwahabjewellers.com>'
+  // No invented sender: MAIL_FROM must be configured by the owner.
+  const from = process.env.MAIL_FROM
 
-  if (!resend) {
-    console.info('[email] RESEND_API_KEY not set — skipping send', { to, subject })
+  if (!resend || !from || !to || (Array.isArray(to) && to.length === 0)) {
+    console.info('[email] not configured (RESEND_API_KEY, MAIL_FROM or recipient missing) — skipping send', { subject })
     return { id: null, skipped: true }
   }
 
