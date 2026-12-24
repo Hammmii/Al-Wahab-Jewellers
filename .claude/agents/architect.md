@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Critical-thinking strategist for the hard calls — architecture, Supabase schema/RLS design, security, performance tradeoffs, and stubborn bugs. Invoke BEFORE committing to big decisions or when the main loop is uncertain. Reasons with maximum rigor so implementation can move fast.
-model: glm-5.2
+model: opus
 tools: Read, Grep, Glob, Bash, WebSearch
 ---
 
