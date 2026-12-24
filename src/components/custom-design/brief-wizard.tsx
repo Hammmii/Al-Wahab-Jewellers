@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { IconPurity } from '@/components/icons'
 
-const PIECE_TYPES = ['Ring', 'Engagement', 'Bridal set', 'Necklace', 'Pendant', 'Earrings', 'Bangles', 'Other']
+const PIECE_TYPES = ['Ring', 'Engagement', 'Bridal set', 'Necklace', 'Pendant', 'Earrings', 'Bangles', 'Bracelet', 'Other']
 const OCCASIONS = ['Wedding', 'Engagement', 'Anniversary', 'Gift', 'Heirloom', 'Just for me']
 const METALS = [
   { id: '22k-yellow', label: '22K Yellow', swatch: '#D4AF37' },
@@ -59,7 +59,9 @@ const STORAGE_KEY = 'alwahab-brief'
 
 const URDU: Record<string, string> = {
   Ring: 'انگوٹھی', Engagement: 'منگنی', 'Bridal set': 'دلہن کا سیٹ', Necklace: 'ہار', Pendant: 'لاکٹ',
-  Earrings: 'بالیاں', Bangles: 'چوڑیاں', Other: 'دیگر', Wedding: 'شادی', Anniversary: 'سالگرہ',
+  Earrings: 'بالیاں', Bangles: 'چوڑیاں',
+  Bracelet: 'بریسلٹ', // ur: needs native review
+  Other: 'دیگر', Wedding: 'شادی', Anniversary: 'سالگرہ',
   Gift: 'تحفہ', Heirloom: 'خاندانی یادگار', 'Just for me': 'اپنے لیے',
   '22K Yellow': '۲۲ قیراط زرد', '21K Yellow': '۲۱ قیراط زرد', '18K White': '۱۸ قیراط سفید',
   'Rose Gold': 'گلابی سونا', 'Not sure — advise me': 'مشورہ دیں',
@@ -114,6 +116,13 @@ export function BriefWizard() {
   const needsDate = brief.timeline === 'For a specific date'
   const timeline = needsDate && brief.date ? brief.date : brief.timeline
   const canNext = step === 0 ? !!brief.pieceType : step === 1 ? !!brief.metal : step === 2 ? !!brief.budget && TIMELINES.includes(brief.timeline) && (!needsDate || !!brief.date) : true
+
+  const missing = canNext ? null
+    : step === 0 ? 'brief.needPiece'
+    : step === 1 ? 'brief.needMetal'
+    : !brief.budget ? 'brief.needBudget'
+    : !TIMELINES.includes(brief.timeline) ? 'brief.needTimeline'
+    : 'brief.needDate'
 
   const goTo = (next: number) => {
     setFailed(false)
@@ -302,16 +311,17 @@ export function BriefWizard() {
             </div>
           ) : null}
 
-          {failed && <ShopContact />}
       {failed && (
             <p className="mt-4 text-sm" role="alert">
               {t('brief.failed')}
               <Link className="text-primary underline" href="/contact">{t('contact.title')}</Link>
             </p>
           )}
+          {failed && <div className="mt-3"><ShopContact /></div>}
+          {missing && <p id="brief-missing" role="status" className="mt-6 text-sm text-muted-foreground">{t(missing)}</p>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
             <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} disabled={step === 0 || submitting}>{t('custom.back')}</Button>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90" type="submit" disabled={!canNext || submitting}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90" type="submit" disabled={!canNext || submitting} aria-describedby={missing ? 'brief-missing' : undefined}>
               {step < 3 ? t('custom.continue') : submitting ? t('cta.sending') : t('custom.submit')}
             </Button>
           </div>

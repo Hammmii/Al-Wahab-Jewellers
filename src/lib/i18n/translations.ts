@@ -292,6 +292,8 @@ export const translations = {
   // Admin — shell / nav
   'admin.dashboard': { en: 'Dashboard', ur: 'ڈیش بورڈ' },
   'admin.productsNav': { en: 'Products', ur: 'مصنوعات' },
+  // ur: needs native review
+  'admin.waOrderText': { en: 'Al-Wahab Jewellers: about your order', ur: 'الوہاب جیولرز: آپ کے آرڈر کے بارے میں' },
   'admin.ordersNav': { en: 'Orders', ur: 'آرڈرز' },
   'admin.goldRatesNav': { en: 'Gold Rates', ur: 'سونے کے ریٹ' },
   'admin.signOut': { en: 'Sign out', ur: 'سائن آؤٹ' },
@@ -452,6 +454,32 @@ export const translations = {
   'gold.unitGram': { en: '1 g', ur: 'گرام' },
   // ur: needs native review
   'gold.timeZone': { en: 'PKT', ur: 'پاکستانی وقت' },
+  // ur: needs native review
+  'checkout.nameError': { en: 'Enter your name (2 to 120 characters).', ur: 'اپنا نام درج کریں (۲ سے ۱۲۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.line1Error': { en: 'Enter your address (3 to 200 characters).', ur: 'اپنا پتہ درج کریں (۳ سے ۲۰۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.cityError': { en: 'Enter your city (2 to 80 characters).', ur: 'اپنا شہر درج کریں (۲ سے ۸۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.provinceError': { en: 'Enter your province (2 to 80 characters).', ur: 'اپنا صوبہ درج کریں (۲ سے ۸۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.tooLongError': { en: 'This text is too long. Please shorten it.', ur: 'یہ تحریر بہت لمبی ہے۔ براہ کرم مختصر کریں۔' },
+  // ur: needs native review
+  'checkout.itemSingular': { en: 'item', ur: 'چیز' },
+  // ur: needs native review
+  'brief.needPiece': { en: 'Choose a piece type to continue.', ur: 'آگے بڑھنے کے لیے زیور کی قسم منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needMetal': { en: 'Choose a metal to continue.', ur: 'آگے بڑھنے کے لیے دھات منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needBudget': { en: 'Choose a budget range to continue.', ur: 'آگے بڑھنے کے لیے بجٹ منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needTimeline': { en: 'Choose a timeline to continue.', ur: 'آگے بڑھنے کے لیے وقت منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needDate': { en: 'Pick your preferred date to continue.', ur: 'آگے بڑھنے کے لیے تاریخ منتخب کریں۔' },
+  // ur: needs native review
+  'about.ledBy': { en: 'Led by', ur: 'زیرِ قیادت' },
+  // ur: needs native review
+  'about.experience': { en: '{experience} in gold jewellery', ur: 'سونے کے زیورات میں {years} سال سے زیادہ' },
 } as const
 
 export type TKey = keyof typeof translations

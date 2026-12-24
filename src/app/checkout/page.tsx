@@ -38,7 +38,7 @@ const priceChange = z.object({
 export default function CheckoutPage() {
   const hydrated = useHydrated()
   const router = useRouter()
-  const { t } = useLang()
+  const { t, rtl } = useLang()
   const { toast } = useToast()
   const items = useCart((s) => s.items)
   const subtotal = useCartSubtotal()
@@ -224,21 +224,31 @@ export default function CheckoutPage() {
     )
   }
 
+  const totalItems = items.reduce((n, i) => n + i.quantity, 0)
+
   return (
     <Section spacing="tight">
       <h1 className="mb-8 font-headline text-3xl text-foreground md:text-4xl">{t('order.title')}</h1>
+      <div className="surface-card mb-6 flex flex-wrap justify-between gap-2 rounded-xl p-4 text-sm lg:hidden">
+        <span className="text-muted-foreground">
+          <bdi>{totalItems}</bdi> {totalItems === 1 && !rtl ? t('checkout.itemSingular') : t('cart.items')}
+        </span>
+        <span className="font-semibold">
+          {t('cart.total')}: <bdi className="text-primary">{formatPKR(subtotal)}</bdi>
+        </span>
+      </div>
       <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <div className="surface-card rounded-xl p-4 sm:p-6">
             <h2 className="font-headline text-xl text-foreground">{t('order.contact')}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label={t('order.name')} error={errors.customerName?.message}>
+              <Field label={t('order.name')} error={errors.customerName && t('checkout.nameError')}>
                 <Input {...register('customerName')} autoComplete="name" />
               </Field>
-              <Field label={t('order.phone')} error={errors.phone?.message}>
+              <Field label={t('order.phone')} error={errors.phone && t('form.phoneError')}>
                 <Input {...register('phone')} placeholder="0300 1234567" type="tel" dir="ltr" autoComplete="tel" />
               </Field>
-              <Field label={t('order.email')} error={errors.email?.message}>
+              <Field label={t('order.email')} error={errors.email && t('form.emailError')}>
                 <Input type="email" dir="ltr" {...register('email')} autoComplete="email" spellCheck={false} />
               </Field>
             </div>
@@ -247,21 +257,21 @@ export default function CheckoutPage() {
           <div className="surface-card rounded-xl p-4 sm:p-6">
             <h2 className="font-headline text-xl text-foreground">{t('order.address')}</h2>
             <div className="mt-4 grid gap-4">
-              <Field label={t('order.addressLine')} error={errors.address?.line1?.message}>
+              <Field label={t('order.addressLine')} error={errors.address?.line1 && t('checkout.line1Error')}>
                 <Input {...register('address.line1')} autoComplete="address-line1" />
               </Field>
-              <Field label={t('checkout.addressLine2')} error={errors.address?.line2?.message}>
+              <Field label={t('checkout.addressLine2')} error={errors.address?.line2 && t('checkout.tooLongError')}>
                 <Input {...register('address.line2')} autoComplete="address-line2" maxLength={200} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t('order.city')} error={errors.address?.city?.message}>
+                <Field label={t('order.city')} error={errors.address?.city && t('checkout.cityError')}>
                   <Input {...register('address.city')} autoComplete="address-level2" />
                 </Field>
-                <Field label={t('order.province')} error={errors.address?.province?.message}>
+                <Field label={t('order.province')} error={errors.address?.province && t('checkout.provinceError')}>
                   <Input {...register('address.province')} autoComplete="address-level1" />
                 </Field>
               </div>
-              <Field label={t('order.postal')} error={errors.address?.postalCode?.message}>
+              <Field label={t('order.postal')} error={errors.address?.postalCode && t('checkout.tooLongError')}>
                 <Input {...register('address.postalCode')} autoComplete="postal-code" maxLength={20} />
               </Field>
             </div>
@@ -319,7 +329,7 @@ export default function CheckoutPage() {
             )}
 
             <div className="mt-4">
-              <Field label={t('order.notes')} error={errors.notes?.message}>
+              <Field label={t('order.notes')} error={errors.notes && t('checkout.tooLongError')}>
                 <Textarea rows={3} maxLength={1000} {...register('notes')} />
               </Field>
             </div>
@@ -392,7 +402,6 @@ type LinkedInput = { id?: string; 'aria-describedby'?: string; 'aria-invalid'?: 
 
 function Field({ label, error, children }: { label: string; error?: string; children: ReactElement<LinkedInput> }) {
   const id = useId()
-  const { rtl } = useLang()
   const errorId = `${id}-error`
   const descriptions = [children.props['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ')
   return (
@@ -401,7 +410,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
       {cloneElement(children, { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': descriptions || undefined })}
       {error && (
         <p id={errorId} className="mt-1 text-sm text-rose-300">
-          {rtl ? 'براہ کرم اس خانے میں درست معلومات درج کریں۔' : error}
+          {error}
         </p>
       )}
     </div>

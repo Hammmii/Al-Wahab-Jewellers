@@ -87,7 +87,7 @@ export default function CartPage() {
                       <h3 className="break-words font-headline text-lg text-foreground">{item.name}</h3>
                     </Link>
                     <p className="text-sm text-muted-foreground">
-                      {[item.metalPurity, item.size].filter(Boolean).join(' · ') || ''}
+                      {[item.metalPurity?.toUpperCase(), item.size].filter(Boolean).join(' · ') || ''}
                     </p>
                   </div>
                   <p className="whitespace-nowrap font-semibold text-primary">

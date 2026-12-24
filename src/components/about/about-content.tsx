@@ -35,9 +35,13 @@ export function AboutStory() {
             <p className="mt-4 font-headline text-2xl text-foreground">Al-Wahab Jewellers</p>
             <p className="mt-1 text-muted-foreground">{siteConfig.address.street}, {siteConfig.address.city}</p>
             <div className="mt-6 space-y-1 border-t border-border pt-6">
-              <p className="text-sm text-muted-foreground">Led by</p>
+              <p className="text-sm text-muted-foreground">{t('about.ledBy')}</p>
               <p className="font-headline text-lg text-foreground">{siteConfig.owner.name}</p>
-              <p className="text-sm text-muted-foreground">{siteConfig.owner.experience} in gold jewellery</p>
+              <p className="text-sm text-muted-foreground">
+                {t('about.experience')
+                  .replace('{experience}', siteConfig.owner.experience)
+                  .replace('{years}', siteConfig.owner.experience.replace(/\D/g, ''))}
+              </p>
               <div className="mt-3 space-y-2">
                 {siteConfig.contacts.map((contact) => (
                   <div key={contact.phone} className="flex flex-wrap items-center justify-between gap-3 text-sm">
