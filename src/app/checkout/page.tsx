@@ -38,7 +38,7 @@ const priceChange = z.object({
 export default function CheckoutPage() {
   const hydrated = useHydrated()
   const router = useRouter()
-  const { t, rtl } = useLang()
+  const { t } = useLang()
   const { toast } = useToast()
   const items = useCart((s) => s.items)
   const subtotal = useCartSubtotal()
@@ -195,10 +195,8 @@ export default function CheckoutPage() {
       await placeOrder(data)
     } catch {
       toast({
-        title: rtl ? 'رابطہ منقطع ہو گیا' : 'Connection lost',
-        description: rtl
-          ? 'دوبارہ آرڈر کرنے سے پہلے دکان سے تصدیق کریں۔'
-          : 'Please check with the shop before placing the order again.',
+        title: t('checkout.connectionLost'),
+        description: t('checkout.connectionLostDesc'),
         variant: 'destructive',
       })
     }
@@ -252,7 +250,7 @@ export default function CheckoutPage() {
               <Field label={t('order.addressLine')} error={errors.address?.line1?.message}>
                 <Input {...register('address.line1')} autoComplete="address-line1" />
               </Field>
-              <Field label={rtl ? 'فلیٹ، منزل یا قریبی نشانی (اختیاری)' : 'Flat, floor or landmark (optional)'} error={errors.address?.line2?.message}>
+              <Field label={t('checkout.addressLine2')} error={errors.address?.line2?.message}>
                 <Input {...register('address.line2')} autoComplete="address-line2" maxLength={200} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -283,7 +281,7 @@ export default function CheckoutPage() {
                 <input type="radio" value="bank_transfer" {...register('paymentMethod')} className="accent-[hsl(var(--primary))]" />
                 <span>
                   <span className="block font-medium text-foreground">{t('order.bank')}</span>
-                  <span className="text-sm text-muted-foreground">{rtl ? 'ادائیگی کا ثبوت ضروری ہے' : 'Payment proof required'}</span>
+                  <span className="text-sm text-muted-foreground">{t('checkout.proofRequired')}</span>
                 </span>
               </label>
             </div>
@@ -292,7 +290,7 @@ export default function CheckoutPage() {
               <div className="mt-4">
                 <p className="mb-3 text-sm">
                   <Link href="/contact" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-                    {rtl ? 'بینک کی تفصیلات کے لیے رابطہ کریں' : 'Contact the shop for bank details'}
+                    {t('checkout.bankDetails')}
                   </Link>
                 </p>
                 <Field label={t('order.paymentProof')}>
@@ -305,7 +303,7 @@ export default function CheckoutPage() {
                       if (file && file.size > PAYMENT_PROOF_MAX_BYTES) {
                         e.target.value = ''
                         setPaymentProofFile(null)
-                        toast({ title: rtl ? `فائل ${PAYMENT_PROOF_MAX_MB} ایم بی سے زیادہ ہے` : `Choose a file up to ${PAYMENT_PROOF_MAX_MB} MB`, variant: 'destructive' })
+                        toast({ title: t('checkout.fileTooLarge').replace('{max}', String(PAYMENT_PROOF_MAX_MB)), variant: 'destructive' })
                         return
                       }
                       setPaymentProofFile(file ?? null)
@@ -350,21 +348,21 @@ export default function CheckoutPage() {
               <span>{t('cart.total')}</span>
               <span className="text-primary">{formatPKR(subtotal)}</span>
             </div>
-            {priceState === 'checking' && <p role="status" className="mt-3 text-sm">{rtl ? 'قیمتوں کی تصدیق جاری ہے…' : 'Checking current prices…'}</p>}
+            {priceState === 'checking' && <p role="status" className="mt-3 text-sm">{t('checkout.checkingPrices')}</p>}
             {(priceState === 'stock' || priceState === 'unavailable') && (
               <div ref={orderIssue} tabIndex={-1} role="alert" className="mt-4 scroll-mt-24 rounded-lg border border-rose-300/30 p-3 text-sm text-rose-300">
                 <p>{t(priceState === 'stock' ? 'order.stockError' : 'order.unavailableError')}</p>
                 <Link href="/cart" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
-                  {rtl ? 'ٹوکری میں واپس جائیں' : 'Return to cart'}
+                  {t('checkout.returnToCart')}
                 </Link>
               </div>
             )}
             {priceState === 'failed' && (
               <div role="alert" className="mt-3 text-sm">
-                <p>{rtl ? 'قیمتوں کی تصدیق نہیں ہو سکی۔ آپ کی ٹوکری محفوظ ہے۔' : 'We could not check current prices. Your cart is still saved.'}</p>
+                <p>{t('checkout.priceCheckFailed')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button type="button" variant="outline" onClick={() => setAttempt(value => value + 1)}>
-                    {rtl ? 'دوبارہ کوشش کریں' : 'Try again'}
+                    {t('checkout.tryAgain')}
                   </Button>
                   <Button asChild variant="link"><Link href="/contact">{t('nav.contact')}</Link></Button>
                 </div>
@@ -372,17 +370,17 @@ export default function CheckoutPage() {
             )}
             {previousTotal != null && priceState !== 'stock' && priceState !== 'unavailable' && (
               <div ref={orderIssue} tabIndex={-1} role="alert" className="mt-4 scroll-mt-24 rounded-lg border border-primary/50 bg-primary/5 p-3 text-sm">
-                <p>{rtl ? 'قیمتیں بدل گئی ہیں۔ براہ کرم نئی رقم چیک کریں۔' : 'Prices have changed. Please review the updated total.'}</p>
-                <p className="mt-1 text-muted-foreground">{rtl ? 'پہلے' : 'Previous total'} <bdi>{formatPKR(previousTotal)}</bdi></p>
+                <p>{t('checkout.pricesChanged')}</p>
+                <p className="mt-1 text-muted-foreground">{t('checkout.previousTotal')} <bdi>{formatPKR(previousTotal)}</bdi></p>
                 <Button type="button" className="mt-2 w-full whitespace-normal px-1" disabled={priceState !== 'ready'} onClick={() => setPreviousTotal(null)}>
-                  {rtl ? 'نئی رقم منظور ہے' : 'Accept updated total'}
+                  {t('checkout.acceptTotal')}
                 </Button>
               </div>
             )}
             <Button type="submit" size="lg" className="mt-5 w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={isSubmitting || previousTotal != null || priceState !== 'ready'}>
               {isSubmitting ? t('order.placing') : t('order.placeOrder')}
             </Button>
-            <p className="mt-3 text-center text-xs text-muted-foreground">{rtl ? 'دکان آرڈر کی تصدیق کے لیے رابطہ کرے گی۔' : 'The shop will contact you to confirm your order.'}</p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">{t('checkout.contactNote')}</p>
           </div>
         </div>
       </form>

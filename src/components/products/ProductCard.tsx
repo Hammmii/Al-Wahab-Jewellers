@@ -18,14 +18,14 @@ export function ProductCard({ product, className, filterPurity, preload = false 
   const toggle = useWishlist((s) => s.toggle)
   const saved = useWishlist((s) => s.ids.includes(product.id))
   const wished = useHydrated() && saved
-  const { t, rtl } = useLang()
+  const { t } = useLang()
   const { toast } = useToast()
   const image = primaryImage(product)
   const price = fromPrice(product)
   const src = image ? publicImageUrl(image.storagePath) : ''
   const variant = product.variants.length === 1 ? product.variants[0] : null
   const purities = [...new Set(product.variants.map(variant => variant.metalPurity === 'silver'
-    ? (rtl ? 'چاندی' : 'Silver')
+    ? t('metal.silver')
     : variant.metalPurity.toUpperCase()))]
 
   const inCart = useCart((s) => s.items.find((item) => item.variantId === variant?.id)?.quantity ?? 0)
@@ -74,7 +74,7 @@ export function ProductCard({ product, className, filterPurity, preload = false 
             {purities.join(' · ') || product.metalType}
           </p>
           {product.variants.length > 0 && !product.variants.some(v => v.stock > 0) && (
-            <span className="text-sm text-muted-foreground">{rtl ? 'دستیاب نہیں' : 'Out of stock'}</span>
+            <span className="text-sm text-muted-foreground">{t('product.outOfStock')}</span>
           )}
           <div className="mt-auto pt-1">
             {price == null ? (
@@ -93,7 +93,7 @@ export function ProductCard({ product, className, filterPurity, preload = false 
       <button
         type="button"
         onClick={() => toggle(product.id)}
-        aria-label={`${wished ? (rtl ? 'پسندیدہ فہرست سے ہٹائیں' : 'Remove from wishlist') : t('product.save')} · ${product.name}`}
+        aria-label={`${wished ? t('product.removeWishlist') : t('product.save')} · ${product.name}`}
         aria-pressed={wished}
         className="absolute end-2 top-2 grid h-11 w-11 place-items-center rounded-full bg-background/80 text-foreground hover:text-primary"
       >

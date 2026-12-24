@@ -17,9 +17,10 @@ import { IconCart, IconHeart } from '@/components/icons'
 import { siteConfig } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { useLang } from '@/lib/i18n/language-context'
+import type { TKey } from '@/lib/i18n/translations'
 
-function purityLabel(purity: MetalPurity, rtl: boolean) {
-  return purity === 'silver' ? (rtl ? 'چاندی' : 'Silver') : purity.toUpperCase()
+function purityLabel(purity: MetalPurity, t: (key: TKey) => string) {
+  return purity === 'silver' ? t('metal.silver') : purity.toUpperCase()
 }
 
 function getInitialOption(product: Product, initialPurity?: string) {
@@ -37,7 +38,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
   const addItem = useCart((s) => s.addItem)
   const toggleWishlist = useWishlist((s) => s.toggle)
   const { toast } = useToast()
-  const { t, rtl } = useLang()
+  const { t } = useLang()
   const optionGroup = useId()
 
   const [variantId, setVariantId] = useState(() => getInitialOption(product, initialPurity)?.id ?? '')
@@ -56,7 +57,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
   const productLink = `${siteConfig.url}/collections/${encodeURIComponent(product.slug)}`
   const variantSummary = variant
     ? [
-        purityLabel(variant.metalPurity, rtl),
+        purityLabel(variant.metalPurity, t),
         variant.size,
         variant.weightGrams ? formatGrams(variant.weightGrams) : null,
       ]
@@ -64,9 +65,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
         .join(' · ')
     : ''
   const enquiry = [
-    rtl
-      ? `السلام علیکم، مجھے ${product.name} کے بارے میں معلومات چاہیے۔`
-      : `Assalam-o-alaikum, I’d like to ask about ${product.name}.`,
+    t('product.enquiryMessage').replace('{name}', () => product.name),
     variantSummary,
     productLink,
   ]
@@ -95,7 +94,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
 
   return (
     <>
-      <nav aria-label={rtl ? 'صفحے کا راستہ' : 'Breadcrumb'} className="mb-5 text-sm text-muted-foreground">
+      <nav aria-label={t('product.breadcrumb')} className="mb-5 text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <li>
             <Link href="/collections" className="underline-offset-4 hover:text-primary hover:underline">
@@ -126,12 +125,12 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
             <div>
-              <p className="mb-1 text-sm text-muted-foreground">{rtl ? 'فی زیور قیمت' : 'Price per piece'}</p>
+              <p className="mb-1 text-sm text-muted-foreground">{t('product.pricePerPiece')}</p>
               {variant ? (
                 <Price amount={variant.price} size="xl" />
               ) : (
                 <p className="font-headline text-2xl text-foreground">
-                  {rtl ? 'قیمت معلوم کریں' : 'Enquire for a price'}
+                  {t('product.enquirePrice')}
                 </p>
               )}
             </div>
@@ -139,16 +138,14 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
           </div>
           {variant && variant.metalPurity !== 'silver' && (
             <p className="mt-2 text-sm text-muted-foreground">
-              {rtl
-                ? 'سونے کا ریٹ حوالہ ہے۔ زیور کی قیمت اوپر درج ہے۔'
-                : 'Gold rates are a reference. The listed price is for this piece.'}
+              {t('product.goldRateNote')}
             </p>
           )}
 
           {product.variants.length > 1 && (
             <fieldset className="mt-6 min-w-0">
               <legend className="mb-2 text-sm font-medium text-foreground">
-                {rtl ? 'آپشن منتخب کریں' : 'Select an option'}
+                {t('product.selectOption')}
               </legend>
               <div className="grid grid-cols-1 gap-2 min-[440px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {product.variants.map((option) => (
@@ -166,7 +163,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
                     />
                     <span className="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm transition-colors hover:border-primary/60 peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
                       <span className="min-w-0 break-words">
-                        <span className="block font-medium">{purityLabel(option.metalPurity, rtl)}</span>
+                        <span className="block font-medium">{purityLabel(option.metalPurity, t)}</span>
                         {(option.size || option.weightGrams) && (
                           <span className="block text-xs text-muted-foreground">
                             {option.size && <bdi>{option.size}</bdi>}
@@ -178,7 +175,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
                       {option.stock > 0 ? (
                         <Price amount={option.price} size="sm" />
                       ) : (
-                        <span className="text-xs text-muted-foreground">{rtl ? 'دستیاب نہیں' : 'Sold out'}</span>
+                        <span className="text-xs text-muted-foreground">{t('product.soldOut')}</span>
                       )}
                     </span>
                   </label>
@@ -191,7 +188,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
             <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2 border-y border-border py-4 text-sm">
               <dt className="text-muted-foreground">{t('product.purity')}</dt>
               <dd className="text-end">
-                <bdi>{purityLabel(variant.metalPurity, rtl)}</bdi>
+                <bdi>{purityLabel(variant.metalPurity, t)}</bdi>
               </dd>
               {variant.weightGrams ? (
                 <>
@@ -209,9 +206,9 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
                   </dd>
                 </>
               ) : null}
-              <dt className="text-muted-foreground">{rtl ? 'دستیابی' : 'Availability'}</dt>
+              <dt className="text-muted-foreground">{t('product.availability')}</dt>
               <dd className="text-end">
-                {variant.stock > 0 ? (rtl ? 'دستیاب ہے' : 'In stock') : rtl ? 'دستیاب نہیں' : 'Out of stock'}
+                {variant.stock > 0 ? t('product.inStock') : t('product.outOfStock')}
               </dd>
             </dl>
           )}
@@ -226,7 +223,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
                   size="icon"
                   onClick={() => setQuantity(quantity - 1)}
                   disabled={quantity <= 1}
-                  aria-label={rtl ? 'مقدار کم کریں' : 'Decrease quantity'}
+                  aria-label={t('product.decreaseQuantity')}
                 >
                   −
                 </Button>
@@ -237,7 +234,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
                   size="icon"
                   onClick={() => setQuantity(quantity + 1)}
                   disabled={quantity >= remaining}
-                  aria-label={rtl ? 'مقدار بڑھائیں' : 'Increase quantity'}
+                  aria-label={t('product.increaseQuantity')}
                 >
                   +
                 </Button>
@@ -257,7 +254,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
             ) : (
               <Button asChild size="lg" className="px-4">
                 <a href={enquiryUrl} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle aria-hidden="true" /> {rtl ? 'واٹس ایپ پر پوچھیں' : 'Ask on WhatsApp'}
+                  <MessageCircle aria-hidden="true" /> {t('product.askWhatsApp')}
                 </a>
               </Button>
             )}
@@ -279,7 +276,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
           {(remaining > 0 || inCart > 0) && (
             <Button asChild variant="link" className="mt-2 px-0">
               <a href={enquiryUrl} target="_blank" rel="noopener noreferrer">
-                <MessageCircle aria-hidden="true" /> {rtl ? 'واٹس ایپ پر پوچھیں' : 'Ask on WhatsApp'}
+                <MessageCircle aria-hidden="true" /> {t('product.askWhatsApp')}
               </a>
             </Button>
           )}
@@ -288,7 +285,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
             {product.description && (
               <details className="group border-b border-border py-1">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                  {rtl ? 'زیور کی تفصیل' : 'About this piece'}
+                  {t('product.about')}
                   <ChevronDown
                     aria-hidden="true"
                     className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none"
@@ -301,16 +298,14 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
             )}
             <details className="group border-b border-border py-1">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                {rtl ? 'فٹنگ اور سائز' : 'Fit and sizing'}
+                {t('product.fitTitle')}
                 <ChevronDown
                   aria-hidden="true"
                   className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none"
                 />
               </summary>
               <p className="pb-4 text-sm leading-relaxed text-muted-foreground">
-                {rtl
-                  ? 'انگوٹھی کے لیے اسی انگلی میں فٹ آنے والی انگوٹھی کا اندرونی قطر ناپیں۔ کڑے کے لیے کلائی کا گھیر اور چین کے لیے اپنی پسند کی لمبائی ناپیں۔ پیمائش کی اکائی کے ساتھ ہمیں بتائیں، ہم اس زیور کا سائز بتا دیں گے۔'
-                  : 'For rings, measure the inside diameter of a ring that fits the same finger. For bracelets, measure around your wrist. For necklaces, measure a chain at your preferred length. Send your measurement and unit to the shop to check this piece’s fit.'}
+                {t('product.fitBody')}
               </p>
             </details>
           </div>

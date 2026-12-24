@@ -11,14 +11,14 @@ import { useLang } from '@/lib/i18n/language-context'
 import { readOrderReceipt } from '@/lib/stores/order-receipt'
 
 export function CheckoutSuccess() {
-  const { t, rtl } = useLang()
+  const { t } = useLang()
   const [receipt, setReceipt] = useState<ReturnType<typeof readOrderReceipt> | undefined>()
   useEffect(() => {
     setReceipt(readOrderReceipt())
   }, [])
 
   const enquiry = receipt
-    ? (rtl ? `میرا آرڈر نمبر ${receipt.orderNumber} ہے۔ براہ کرم اس کی موجودہ حالت بتا دیں۔` : `Could you confirm the status of order ${receipt.orderNumber}?`)
+    ? t('receipt.enquiryMessage').replace('{order}', () => String(receipt.orderNumber))
     : undefined
 
   return (
@@ -29,33 +29,17 @@ export function CheckoutSuccess() {
         <EmptyState
           heading="h1"
           icon={receipt ? <IconPurity className="h-10 w-10" /> : undefined}
-          title={
-            receipt
-              ? rtl
-                ? 'آپ کے آخری آرڈر کی رسید'
-                : 'Your last order receipt'
-              : rtl
-                ? 'آرڈر کی رسید دستیاب نہیں'
-                : 'Order receipt unavailable'
-          }
+          title={receipt ? t('receipt.title') : t('receipt.unavailableTitle')}
           description={
             receipt ? (
               <>
                 <span className="mb-3 block text-base font-medium text-primary">
-                  {rtl ? 'آرڈر نمبر' : 'Order number'} <bdi>{receipt.orderNumber}</bdi>
+                  {t('receipt.orderNumber')} <bdi>{receipt.orderNumber}</bdi>
                 </span>
-                {receipt.paymentMethod === 'bank_transfer'
-                  ? rtl
-                    ? 'ہم آپ کی ادائیگی کی رسید دیکھ کر آرڈر کی تصدیق کریں گے۔'
-                    : 'The shop will review your payment proof and contact you to confirm.'
-                  : rtl
-                    ? 'دکان آرڈر کی تصدیق کے لیے رابطہ کرے گی۔ رقم ڈیلیوری پر ادا کریں۔'
-                    : 'The shop will contact you to confirm. Pay when your order arrives.'}
+                {receipt.paymentMethod === 'bank_transfer' ? t('receipt.bankNote') : t('receipt.codNote')}
               </>
-            ) : rtl ? (
-              'اگر آپ نے پہلے آرڈر دیا تھا تو تصدیق کے لیے دکان سے رابطہ کریں۔'
             ) : (
-              'If you already placed an order, contact the shop to confirm its status.'
+              t('receipt.unavailableDesc')
             )
           }
           action={
@@ -67,7 +51,7 @@ export function CheckoutSuccess() {
                 {enquiry ? (
                   <a href={`https://wa.me/${phoneE164(siteConfig.whatsapp).replace('+', '')}?text=${encodeURIComponent(enquiry)}`}
                     target="_blank" rel="noopener noreferrer">
-                    {rtl ? 'واٹس ایپ پر آرڈر پوچھیں' : 'Ask about this order'}
+                    {t('receipt.ask')}
                   </a>
                 ) : <Link href="/contact">{t('nav.contact')}</Link>}
               </Button>

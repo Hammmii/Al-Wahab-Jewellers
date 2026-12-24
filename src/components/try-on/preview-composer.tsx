@@ -151,7 +151,7 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
           {photo ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt={rtl ? 'آپ کی تصویر' : 'Your photo'} draggable={false}
+              <img src={photo} alt={t('composer.photoAlt')} draggable={false}
                 onError={() => { resetPhoto(); setBadPhoto(true) }}
                 className="absolute inset-0 h-full w-full object-contain" />
               <div
@@ -170,24 +170,24 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
             <button type="button" onClick={() => fileRef.current?.click()}
               className="flex size-full flex-col items-center justify-center gap-4 p-5 text-muted-foreground hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
               <ActiveIcon className="size-14 text-primary" />
-              <span className="rounded-lg bg-primary px-5 py-3 text-primary-foreground">{rtl ? 'تصویر منتخب کریں' : 'Choose a photo'}</span>
+              <span className="rounded-lg bg-primary px-5 py-3 text-primary-foreground">{t('composer.choosePhoto')}</span>
               <span className="text-sm">{t('tryon.trust2Body')}</span>
               <span className="text-xs" dir="ltr">JPEG, PNG, WebP · 12 MB</span>
             </button>
           )}
         </div>
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={onPickPhoto} className="hidden" />
-        {badPhoto && <p role="alert" className="mt-3 text-sm">{rtl ? 'تصویر نہیں کھل سکی۔ ۱۲ ایم بی تک کی تصویر منتخب کریں۔' : 'Choose a readable JPEG, PNG or WebP up to 12 MB.'}</p>}
+        {badPhoto && <p role="alert" className="mt-3 text-sm">{t('composer.badPhoto')}</p>}
         {photo && (
           <div className="mt-4">
             <p className="mb-3 text-sm text-muted-foreground">
-              {rtl ? 'زیور کو کھینچیں، تصویر پر ٹیپ کریں، یا نیچے سلائیڈر استعمال کریں۔' : 'Drag the symbol, tap the photo or use the sliders to position it.'}
+              {t('composer.dragHint')}
             </p>
             <div className="grid grid-cols-3 gap-4">
               {[
                 { label: t('product.size'), value: scale, min: 40, max: 220, change: setScale },
-                { label: rtl ? 'افقی' : 'Horizontal', value: pos.x, min: 0, max: 100, change: (x: number) => setPos({ ...pos, x }) },
-                { label: rtl ? 'عمودی' : 'Vertical', value: pos.y, min: 0, max: 100, change: (y: number) => setPos({ ...pos, y }) },
+                { label: t('composer.horizontal'), value: pos.x, min: 0, max: 100, change: (x: number) => setPos({ ...pos, x }) },
+                { label: t('composer.vertical'), value: pos.y, min: 0, max: 100, change: (y: number) => setPos({ ...pos, y }) },
               ].map(({ label, value, min, max, change }) => (
                 <label className="min-w-0 text-sm" key={label}>
                   {label}
@@ -197,8 +197,8 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => fileRef.current?.click()}>{rtl ? 'تصویر بدلیں' : 'Change photo'}</Button>
-              <Button variant="ghost" onClick={resetPhoto}>{rtl ? 'تصویر ہٹائیں' : 'Remove photo'}</Button>
+              <Button variant="outline" onClick={() => fileRef.current?.click()}>{t('composer.changePhoto')}</Button>
+              <Button variant="ghost" onClick={resetPhoto}>{t('composer.removePhoto')}</Button>
             </div>
           </div>
         )}
@@ -206,18 +206,18 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
 
       {!emailEnabled ? (
         <div className="surface-card h-fit space-y-5 rounded-xl p-5 text-center lg:col-span-2">
-          <h2 className="font-headline text-2xl">{rtl ? 'قیمت معلوم کریں' : 'Request a quote'}</h2>
+          <h2 className="font-headline text-2xl">{t('composer.requestQuote')}</h2>
           <p className="text-primary">{t(`cat.${category}`)}</p>
           <p className="text-sm text-muted-foreground">
-            {rtl ? 'فون یا واٹس ایپ پر قیمت پوچھیں۔ تصویر آپ کے آلے پر رہے گی۔' : 'Ask the shop by phone or WhatsApp. Your photo stays on this device.'}
+            {t('composer.askShop')}
           </p>
-          <ShopContact enquiry={rtl ? `${t(`cat.${category}`)} کی قیمت بتا دیں۔` : `Please share pricing for ${activeCat.label.toLowerCase()} designs.`} />
+          <ShopContact enquiry={t('composer.pricingEnquiry').replace('{category}', rtl ? t(`cat.${category}`) : activeCat.label.toLowerCase())} />
         </div>
       ) : <form onSubmit={submit} noValidate className="surface-card min-w-0 space-y-5 rounded-xl p-5 lg:col-span-2">
         <div>
-          <h2 className="font-headline text-2xl">{rtl ? 'قیمت معلوم کریں' : 'Request a quote'}</h2>
+          <h2 className="font-headline text-2xl">{t('composer.requestQuote')}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {rtl ? 'صرف منتخب قسم اور رابطے کی معلومات بھیجی جائیں گی۔' : 'Only your contact details and selected category will be sent.'}
+            {t('composer.privacyNote')}
           </p>
           <p className="mt-2 text-primary">{t(`cat.${category}`)}</p>
         </div>
@@ -230,20 +230,20 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
           <Input className="mt-1.5" name="phone" dir="ltr" type="tel" autoComplete="tel" required placeholder="0300 1234567" aria-invalid={error === 'phone'} aria-describedby={error === 'phone' ? 'quote-error' : undefined} />
         </label>
         <label className="block text-sm">
-          {t('field.email')} {rtl ? '(اختیاری)' : '(optional)'}
+          {t('field.email')} {t('form.optional')}
           <Input className="mt-1.5" name="email" dir="ltr" type="email" autoComplete="email" aria-invalid={error === 'email'} aria-describedby={error === 'email' ? 'quote-error' : undefined} />
         </label>
         {error && (
           <p id="quote-error" role="alert" className="text-sm">
-            {error === 'phone' ? (rtl ? 'درست پاکستانی موبائل نمبر درج کریں۔' : 'Enter a Pakistani mobile number.')
-              : error === 'name' ? (rtl ? 'نام کے کم از کم دو حروف درج کریں۔' : 'Enter at least two characters for your name.')
-              : error === 'email' ? (rtl ? 'درست ای میل درج کریں۔' : 'Enter a valid email address.')
-              : <>{rtl ? 'تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں یا ' : 'We couldn’t confirm delivery. Please retry or '}
+            {error === 'phone' ? (t('form.phoneError'))
+              : error === 'name' ? (t('composer.nameError'))
+              : error === 'email' ? (t('form.emailError'))
+              : <>{t('composer.failed')}
                 <Link className="text-primary underline" href="/contact">{t('contact.title')}</Link></>}
           </p>
         )}
         <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={submitting}>
-          {submitting ? t('cta.sending') : rtl ? 'قیمت معلوم کریں' : 'Request a quote'}
+          {submitting ? t('cta.sending') : t('composer.requestQuote')}
         </Button>
       </form>}
     </div>

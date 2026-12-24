@@ -212,16 +212,16 @@ export function BriefWizard() {
           {step === 0 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label id="brief-piece-label">{rtl ? 'آپ کیا بنوانا چاہتے ہیں؟' : 'What are we creating?'}</Label>
+                <Label id="brief-piece-label">{t('brief.piecePrompt')}</Label>
                 <Chips labelledBy="brief-piece-label" value={brief.pieceType} options={PIECE_TYPES} onPick={(v) => set({ pieceType: v })} />
               </div>
               <div>
-                <Label id="brief-occasion-label">{rtl ? 'موقع' : 'Occasion'}</Label>
+                <Label id="brief-occasion-label">{t('brief.occasion')}</Label>
                 <Chips labelledBy="brief-occasion-label" value={brief.occasion} options={OCCASIONS} onPick={(v) => set({ occasion: v })} />
               </div>
               <label className="block">
-                <Label>{rtl ? 'اپنے الفاظ میں (اختیاری)' : 'In your words (optional)'}</Label>
-                <Textarea rows={3} value={brief.words} onChange={(e) => set({ words: e.target.value })} maxLength={1400} dir="auto" placeholder={rtl ? "مثلاً میری دادی کا کڑا، میرے نام کے ساتھ…" : "My grandmother’s bangle, with my initials…"} />
+                <Label>{t('brief.words')}</Label>
+                <Textarea rows={3} value={brief.words} onChange={(e) => set({ words: e.target.value })} maxLength={1400} dir="auto" placeholder={t('brief.wordsPlaceholder')} />
               </label>
             </div>
           ) : null}
@@ -230,7 +230,7 @@ export function BriefWizard() {
           {step === 1 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label id="brief-metal-label">{rtl ? 'دھات اور قیراط' : 'Metal & karat'}</Label>
+                <Label id="brief-metal-label">{t('brief.metalKarat')}</Label>
                 <div role="group" aria-labelledby="brief-metal-label" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {METALS.map((m) => (
                     <button
@@ -250,7 +250,7 @@ export function BriefWizard() {
                 </div>
               </div>
               <div>
-                <Label id="brief-gems-label">{rtl ? 'پتھر منتخب کریں' : 'Gemstones (select any)'}</Label>
+                <Label id="brief-gems-label">{t('brief.gemsPrompt')}</Label>
                 <MultiChips labelledBy="brief-gems-label" value={brief.gems} options={GEMS} onToggle={(v) => set({ gems: brief.gems.includes(v) ? brief.gems.filter((g) => g !== v) : v === 'None' ? [v] : [...brief.gems.filter((g) => g !== 'None'), v] })} />
               </div>
             </div>
@@ -260,19 +260,19 @@ export function BriefWizard() {
           {step === 2 ? (
             <div className="space-y-6 animate-fade-in-up">
               <div>
-                <Label id="brief-budget-label">{rtl ? 'بجٹ (روپے)' : 'Budget range'}</Label>
+                <Label id="brief-budget-label">{t('brief.budgetRange')}</Label>
                 <Chips labelledBy="brief-budget-label" value={budget?.label ?? ''} options={BUDGETS.map((b) => b.label)} onPick={(v) => set({ budget: BUDGETS.find((b) => b.label === v)?.id ?? '' })} />
               </div>
               <div>
-                <Label id="brief-timeline-label">{rtl ? 'وقت' : 'Timeline'}</Label>
+                <Label id="brief-timeline-label">{t('brief.timeline')}</Label>
                 <Chips labelledBy="brief-timeline-label" value={brief.timeline} options={TIMELINES} onPick={(v) => set({ timeline: v })} />
                 {needsDate && (
-                  <Input type="date" className="mt-3 min-h-11 max-w-xs" required aria-label={rtl ? 'مطلوبہ تاریخ' : 'Preferred date'}
+                  <Input type="date" className="mt-3 min-h-11 max-w-xs" required aria-label={t('brief.preferredDate')}
                     value={brief.date} onChange={(e) => set({ date: e.target.value })} />
                 )}
               </div>
               <div>
-                <Label id="brief-sourcing-label">{rtl ? 'سونا کہاں سے لیں گے؟' : 'Metal sourcing'}</Label>
+                <Label id="brief-sourcing-label">{t('brief.sourcing')}</Label>
                 <Chips labelledBy="brief-sourcing-label"
                   value={brief.sourcing}
                   options={['Buy gold from Al-Wahab at today’s rate', 'Exchange my old jewellery']}
@@ -286,16 +286,16 @@ export function BriefWizard() {
           {step === 3 ? (
             <div className="space-y-4 animate-fade-in-up">
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label={t('field.name')} error={invalid.includes('name') && (rtl ? '۲ سے ۸۰ حروف درج کریں۔' : 'Enter 2 to 80 characters.')}>
+                <FormField label={t('field.name')} error={invalid.includes('name') && (t('brief.nameError'))}>
                   <Input aria-invalid={invalid.includes('name')} id="brief-name" required autoComplete="name" maxLength={80} value={brief.name} onChange={(e) => set({ name: e.target.value })} />
                 </FormField>
-                <FormField label={t('field.phone')} error={invalid.includes('phone') && (rtl ? 'درست پاکستانی موبائل نمبر درج کریں۔' : 'Enter a Pakistani mobile number.')}>
+                <FormField label={t('field.phone')} error={invalid.includes('phone') && (t('form.phoneError'))}>
                   <Input aria-invalid={invalid.includes('phone')} id="brief-phone" required type="tel" dir="ltr" autoComplete="tel" value={brief.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="0300 1234567" />
                 </FormField>
-                <FormField label={t('field.email')} error={invalid.includes('email') && (rtl ? 'درست ای میل درج کریں۔' : 'Enter a valid email address.')}>
+                <FormField label={t('field.email')} error={invalid.includes('email') && (t('form.emailError'))}>
                   <Input aria-invalid={invalid.includes('email')} id="brief-email" required type="email" dir="ltr" autoComplete="email" value={brief.email} onChange={(e) => set({ email: e.target.value })} />
                 </FormField>
-                <FormField label={rtl ? 'شہر (اختیاری)' : 'City (optional)'}>
+                <FormField label={t('brief.cityOptional')}>
                   <Input autoComplete="address-level2" maxLength={80} value={brief.city} onChange={(e) => set({ city: e.target.value })} />
                 </FormField>
               </div>
@@ -305,7 +305,7 @@ export function BriefWizard() {
           {failed && <ShopContact />}
       {failed && (
             <p className="mt-4 text-sm" role="alert">
-              {rtl ? 'تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں یا ' : 'We couldn’t confirm your request. Please retry or '}
+              {t('brief.failed')}
               <Link className="text-primary underline" href="/contact">{t('contact.title')}</Link>
             </p>
           )}
@@ -324,12 +324,12 @@ export function BriefWizard() {
           <h3 className="font-headline text-lg text-foreground">{t('custom.yourBrief')}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{t('custom.briefUpdates')}</p>
           <dl className="mt-4 space-y-2.5 text-sm">
-            <Row label={rtl ? 'زیور' : 'Piece'} value={brief.pieceType} />
-            <Row label={rtl ? 'موقع' : 'Occasion'} value={brief.occasion} />
-            <Row label={rtl ? 'دھات' : 'Metal'} value={brief.metal} />
-            <Row label={rtl ? 'پتھر' : 'Gemstones'} value={brief.gems.map(translate).join(', ')} />
-            <Row label={rtl ? 'بجٹ' : 'Budget'} value={budget?.label} />
-            <Row label={rtl ? 'وقت' : 'Timeline'} value={timeline} />
+            <Row label={t('brief.piece')} value={brief.pieceType} />
+            <Row label={t('brief.occasion')} value={brief.occasion} />
+            <Row label={t('brief.metal')} value={brief.metal} />
+            <Row label={t('brief.gems')} value={brief.gems.map(translate).join(', ')} />
+            <Row label={t('brief.budget')} value={budget?.label} />
+            <Row label={t('brief.timeline')} value={timeline} />
           </dl>
         </div>
       </aside>
