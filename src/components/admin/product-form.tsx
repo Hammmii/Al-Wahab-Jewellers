@@ -6,6 +6,7 @@ import { publicImageUrl } from '@/lib/storage'
 import { useLang } from '@/lib/i18n/language-context'
 import { productFormSchema } from '@/app/admin/products/schema'
 import { useState } from 'react'
+import type { ZodIssue } from 'zod'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,6 +36,47 @@ export interface ProductFormValues {
   isActive: boolean
   variants: VariantInput[]
   images: string[] // storage paths
+}
+
+// Plain names for the fields in a validation error: [English, Urdu].
+// ur: needs native review
+const FIELD_LABELS: Record<string, [string, string]> = {
+  name: ['name', 'نام'],
+  slug: ['web address name', 'ویب پتے کا نام'],
+  description: ['description', 'تفصیل'],
+  metalType: ['metal colour', 'دھات کا رنگ'],
+  categoryId: ['category', 'زمرہ'],
+  collectionId: ['collection', 'کلیکشن'],
+  variants: ['variants', 'اقسام'],
+  images: ['images', 'تصاویر'],
+  metalPurity: ['purity', 'خالصیت'],
+  weightGrams: ['weight', 'وزن'],
+  size: ['size', 'سائز'],
+  price: ['price', 'قیمت'],
+  stock: ['stock', 'اسٹاک'],
+}
+
+function describeIssue(issue: ZodIssue, rtl: boolean): string {
+  const lang = rtl ? 1 : 0
+  const [root, index] = issue.path
+  const field = String(issue.path[issue.path.length - 1])
+  const label = FIELD_LABELS[field]?.[lang] ?? (rtl ? 'یہ خانہ' : 'this field')
+  const prefix = root === 'variants' && typeof index === 'number' ? `${rtl ? 'قسم' : 'Variant'} ${index + 1}: ` : ''
+  const empty = issue.code === 'invalid_type' && ['undefined', 'nan', 'null'].includes(issue.received)
+  // ur: needs native review
+  let problem = rtl ? 'درست نہیں' : 'is not valid'
+  if (empty) problem = rtl ? 'ضروری ہے' : 'is required'
+  else if (issue.code === 'too_small') {
+    problem = issue.type === 'string'
+      ? rtl ? `کم از کم ${issue.minimum} حروف ہوں` : `needs at least ${issue.minimum} characters`
+      : rtl ? 'بہت کم ہے' : 'is too low'
+  } else if (issue.code === 'too_big') {
+    problem = issue.type === 'string'
+      ? rtl ? `زیادہ سے زیادہ ${issue.maximum} حروف ہوں` : `can be at most ${issue.maximum} characters`
+      : rtl ? `${issue.maximum} سے زیادہ نہیں ہو سکتا` : `cannot be more than ${issue.maximum}`
+  }
+  const message = `${label} ${problem}`
+  return prefix ? prefix + message : message.charAt(0).toUpperCase() + message.slice(1)
 }
 
 interface CategoryOption {
@@ -77,6 +119,10 @@ export function ProductForm({
   const [uploadError, setUploadError] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  const fieldError = (key: string) =>
+    fieldErrors[key] ? <span role="alert" className="mt-1 block text-xs text-destructive">{fieldErrors[key]}</span> : null
 
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return
@@ -107,17 +153,23 @@ export function ProductForm({
     setVariants((vs) => vs.map((v, idx) => (idx === i ? { ...v, ...patch } : v)))
   const addVariant = () =>
     setVariants((vs) => [...vs, { metalPurity: '22k', price: Number.NaN, stock: 0 }])
-  const removeVariant = (i: number) => setVariants((vs) => vs.filter((_, idx) => idx !== i))
+  const removeVariant = (i: number) => {
+    setFieldErrors({}) // row numbers shift, so old messages would sit on the wrong row
+    setVariants((vs) => vs.filter((_, idx) => idx !== i))
+  }
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setFieldErrors({})
     if (saving || uploading) return
     const values = { name: name.trim(), slug, description, metalType, categoryId, collectionId, isFeatured, isActive, variants, images }
     const parsed = productFormSchema.safeParse(values)
     if (!parsed.success) {
-      const issue = parsed.error.issues[0]
-      setError(`${issue.path.join(' • ')} — ${issue.message}`)
+      const messages: Record<string, string> = {}
+      for (const issue of parsed.error.issues) messages[issue.path.join('.')] ??= describeIssue(issue, rtl)
+      setFieldErrors(messages)
+      setError(Object.values(messages)[0])
       return
     }
     setSaving(true)
@@ -156,6 +208,7 @@ export function ProductForm({
               }}
               required
             />
+            {fieldError('name')}
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-foreground">{t('admin.slug')}</span>
@@ -164,6 +217,7 @@ export function ProductForm({
             <span className="mt-1 block text-xs text-muted-foreground">
               {rtl ? 'انگریزی کے چھوٹے حروف، اعداد اور ہائفن استعمال کریں۔' : 'Use lowercase English letters, numbers and hyphens.'}
             </span>
+            {fieldError('slug')}
           </label>
         </div>
         <label className="block">
@@ -173,6 +227,7 @@ export function ProductForm({
             onChange={(e) => setMetalType(e.target.value)}
             placeholder={rtl ? 'مثلاً زرد، سفید یا گلابی سونا' : 'e.g. Yellow Gold, White Gold, Rose Gold'}
           />
+          {fieldError('metalType')}
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
@@ -187,6 +242,7 @@ export function ProductForm({
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
+            {fieldError('categoryId')}
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-foreground">{t('product.collection')}</span>
@@ -200,11 +256,13 @@ export function ProductForm({
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
+            {fieldError('collectionId')}
           </label>
         </div>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">{t('admin.descriptionField')}</span>
           <Textarea rows={4} maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} />
+          {fieldError('description')}
         </label>
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2 text-sm text-foreground">
@@ -223,6 +281,7 @@ export function ProductForm({
           <h2 className="font-headline text-lg text-foreground">{t('admin.variants')}</h2>
           <Button type="button" variant="outline" size="sm" onClick={addVariant}>+ {t('admin.addVariant')}</Button>
         </div>
+        {fieldError('variants')}
         {variants.map((v, i) => (
           <div key={i} className="grid grid-cols-2 gap-3 rounded-md border border-border p-3 md:grid-cols-3 xl:grid-cols-6">
             <label className="block">
@@ -234,23 +293,28 @@ export function ProductForm({
               >
                 {PURITIES.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
+              {fieldError(`variants.${i}.metalPurity`)}
             </label>
             <label className="block">
               <span className="mb-1 block text-xs text-muted-foreground">{t('product.weight')} (g)</span>
               <Input type="number" step="0.001" min="0.001" max="1000" value={v.weightGrams ?? ''} onChange={(e) => updateVariant(i, { weightGrams: e.target.value ? Number(e.target.value) : undefined })} />
+              {fieldError(`variants.${i}.weightGrams`)}
             </label>
             <label className="block">
               <span className="mb-1 block text-xs text-muted-foreground">{t('product.size')}</span>
               <Input maxLength={20} value={v.size ?? ''} onChange={(e) => updateVariant(i, { size: e.target.value || undefined })} />
+              {fieldError(`variants.${i}.size`)}
             </label>
             <label className="block">
               <span className="mb-1 block text-xs text-muted-foreground">{rtl ? 'قیمت' : 'Price'} (PKR)</span>
               <Input type="number" required min="0" step="1" value={Number.isNaN(v.price) ? '' : v.price} onChange={(e) => updateVariant(i, { price: e.target.valueAsNumber })} />
+              {fieldError(`variants.${i}.price`)}
             </label>
             <div className="col-span-2 flex items-end gap-2">
               <label className="block min-w-0 flex-1">
                 <span className="mb-1 block text-xs text-muted-foreground">{t('admin.stockField')}</span>
                 <Input type="number" required min="0" step="1" value={Number.isNaN(v.stock) ? '' : v.stock} onChange={(e) => updateVariant(i, { stock: e.target.valueAsNumber })} />
+                {fieldError(`variants.${i}.stock`)}
               </label>
               {variants.length > 1 ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => removeVariant(i)} className="text-destructive">
@@ -265,6 +329,7 @@ export function ProductForm({
       {/* Images */}
       <div className="surface-card space-y-4 rounded-xl p-4 sm:p-6">
         <h2 className="font-headline text-lg text-foreground">{rtl ? 'تصاویر' : 'Product images'}</h2>
+        {fieldError('images')}
         <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground text-center hover:border-primary/40 focus-within:ring-2 focus-within:ring-primary">
           <span>{uploading ? (rtl ? 'اپ لوڈ ہو رہا ہے…' : 'Uploading…') : (rtl ? 'تصاویر منتخب کریں' : 'Choose images')}</span>
           <span className="text-xs">JPG, PNG, WebP, HEIC · ≤ 8 MB</span>

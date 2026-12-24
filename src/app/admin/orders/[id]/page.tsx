@@ -9,6 +9,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
 import { formatPKR, formatDate, formatGrams, phoneE164 } from '@/lib/format'
 import { getLangFromCookie } from '@/lib/i18n/lang-cookie'
+import { translations } from '@/lib/i18n/translations'
+import { WhatsAppLink } from '@/components/admin/whatsapp-link'
 import type { Database } from '@/lib/types/database.types'
 import { adminOrderStatusLabel } from '@/lib/admin-order-workflow'
 import { EmptyState } from '@/components/common'
@@ -251,7 +253,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               </div>
               <div>
                 <dt className="text-muted-foreground">{msg('Phone', 'فون')}</dt>
-                <dd className="text-foreground"><a className="text-primary hover:underline" dir="ltr" href={`tel:${phoneE164(order.phone)}`}>{order.phone}</a></dd>
+                <dd className="flex flex-wrap items-center gap-x-4 text-foreground">
+                  <a className="py-2 text-primary hover:underline" dir="ltr" href={`tel:${phoneE164(order.phone)}`}>{order.phone}</a>
+                  <WhatsAppLink phone={order.phone} text={`${translations['admin.waOrderText'][rtl ? 'ur' : 'en']} #${order.id.slice(0, 8).toUpperCase()}`} />
+                </dd>
               </div>
               {order.email ? (
                 <div>

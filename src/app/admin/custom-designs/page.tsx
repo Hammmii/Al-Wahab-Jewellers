@@ -5,6 +5,7 @@ import { getAdminUser } from '@/lib/auth/admin'
 import { getLangFromCookie } from '@/lib/i18n/lang-cookie'
 import { translations } from '@/lib/i18n/translations'
 import { Button } from '@/components/ui/button'
+import { WhatsAppLink } from '@/components/admin/whatsapp-link'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { formatDate, phoneE164, formatGrams, formatPKR } from '@/lib/format'
 import { CustomDesignsEmpty } from '@/components/admin/admin-copy'
@@ -61,6 +62,7 @@ export default async function AdminCustomDesignsPage({ searchParams }: { searchP
                   </div>
                   <h2 dir="auto" className="mt-3 text-lg font-medium">{row.name}</h2>
                   {row.phone && <a className="block w-fit py-2 text-primary hover:underline" dir="ltr" href={'tel:' + phoneE164(row.phone)}>{row.phone}</a>}
+                  {row.phone && <WhatsAppLink phone={row.phone} />}
                   {row.email && <a className="block w-fit max-w-full py-1 text-sm text-primary hover:underline" dir="ltr" href={'mailto:' + row.email}>{row.email}</a>}
                 </div>
                 <div className="min-w-0 border-t border-border pt-4 md:border-s md:border-t-0 md:ps-6 md:pt-0">

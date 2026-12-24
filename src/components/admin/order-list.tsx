@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import { ChevronRight, FileCheck2, PackageCheck } from 'lucide-react'
+import { useState } from 'react'
 import { useLang } from '@/lib/i18n/language-context'
 import { formatPKR, formatDate } from '@/lib/format'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { OrdersEmpty, OrdersHeading } from './admin-copy'
 import { adminOrderStatusLabel, orderStatusSchema } from '@/lib/admin-order-workflow'
 
@@ -29,6 +31,11 @@ export function OrderList({ orders, count = 0, status = '', queue, page = 1, has
 }) {
   const { t, rtl } = useLang()
   const label = (value: string) => adminOrderStatusLabel(value, rtl)
+  const [search, setSearch] = useState('')
+  // Filters only the orders already loaded on this page.
+  const term = search.trim().replace(/^#/, '').toLowerCase()
+  const visible = (orders ?? []).filter((order) =>
+    !term || order.customer_name.toLowerCase().includes(term) || order.id.slice(0, 8).toLowerCase().includes(term))
   const pageUrl = (number: number) => {
     const params = new URLSearchParams({ page: String(number) })
     if (queue) params.set('queue', queue)
@@ -75,8 +82,23 @@ export function OrderList({ orders, count = 0, status = '', queue, page = 1, has
           {orders.length === 0 && (!queue && !status && page === 1 ? <OrdersEmpty /> : (
             <p className="py-6 text-muted-foreground">{rtl ? 'اس فہرست میں کوئی آرڈر نہیں ہے۔' : 'No orders match this view.'}</p>
           ))}
+          {orders.length > 0 && (
+            <label className="mb-4 block">
+              <span className="mb-1.5 block text-sm font-medium text-foreground">
+                {/* ur: needs native review */}
+                {rtl ? 'اس صفحے پر آرڈر نمبر یا نام تلاش کریں' : 'Search this page by order number or name'}
+              </span>
+              <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
+          )}
+          {orders.length > 0 && visible.length === 0 && (
+            <p role="status" className="py-6 text-muted-foreground">
+              {/* ur: needs native review */}
+              {rtl ? 'اس صفحے پر کوئی ملتا جلتا آرڈر نہیں۔' : 'No matching order on this page.'}
+            </p>
+          )}
           <ul className="divide-y divide-border rounded-xl bg-card">
-            {orders.map((order) => {
+            {visible.map((order) => {
               const bank = order.payment_method === 'bank_transfer'
               return (
                 <li key={order.id}>
