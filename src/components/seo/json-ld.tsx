@@ -1,9 +1,12 @@
 import { siteConfig } from '@/lib/site'
+import { phoneE164 } from '@/lib/format'
 
 /**
  * Organization structured data, rendered once in the root layout so search
- * engines rich-result the brand. Brand facts only (no fabricated phone/email).
+ * engines rich-result the brand. Brand facts only (no invented contact details).
  */
+const ALL_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 export function OrganizationJsonLd() {
   const data = {
     '@context': 'https://schema.org',
@@ -12,6 +15,16 @@ export function OrganizationJsonLd() {
     description: siteConfig.description,
     url: siteConfig.url,
     image: `${siteConfig.url}${siteConfig.shareImage}`,
+    // Shop phone and hours from site config (owner-confirmed). No coordinates yet.
+    telephone: phoneE164(siteConfig.phone),
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ALL_DAYS.filter((d) => !(siteConfig.shopHours.closedDays as readonly string[]).includes(d)),
+        opens: siteConfig.shopHours.opens,
+        closes: siteConfig.shopHours.closes,
+      },
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: siteConfig.address.street,

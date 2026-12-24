@@ -25,8 +25,8 @@ export function VisitSection() {
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
             {rtl
-              ? 'زیور قریب سے دیکھیں، سائز معلوم کریں، یا اپنی پسند کے ڈیزائن پر بات کریں۔ آنے سے پہلے دکان کے اوقات پوچھ لیں۔'
-              : 'See the jewellery up close, check your size or talk through a design. Message us to confirm opening hours before visiting.'}
+              ? 'زیور قریب سے دیکھیں، سائز معلوم کریں، یا اپنی پسند کے ڈیزائن پر بات کریں۔ دکان روزانہ صبح ۱۰ بجے سے رات ۸ بجے تک کھلی ہے، جمعہ کو بند۔'
+              : 'See the jewellery up close, check your size or talk through a design. Open daily 10 am to 8 pm, closed Friday.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

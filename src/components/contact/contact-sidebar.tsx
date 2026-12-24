@@ -74,7 +74,7 @@ export function ContactSidebar() {
 
       <div className="surface-card rounded-xl p-4 lg:p-6 text-sm text-muted-foreground">
         <h2 className="font-headline text-lg text-foreground">{t('contact.hours')}</h2>
-        <p className="mt-2">{rtl ? 'آنے سے پہلے فون پر اوقات کی تصدیق کریں۔' : 'Please call to confirm opening hours before visiting.'}</p>
+        <p className="mt-2">{t('contact.hoursValue')}</p>
       </div>
     </div>
   )

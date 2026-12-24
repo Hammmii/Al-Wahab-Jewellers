@@ -103,7 +103,7 @@ export function VirtualTryOnConfirmationEmail({
           <Section>
             <Text style={styles.label}>What happens next?</Text>
             <Text style={styles.message}>
-              Our team will review your request and get back to you within 24 hours. If we need
+              Our team will review your request and get back to you. If we need
               any sizing photos or additional details, we will contact you at the details you
               provided.
             </Text>

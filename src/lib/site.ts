@@ -15,6 +15,13 @@ export const siteConfig = {
     city: 'Multan',
     country: 'PK',
   },
+  /** Shop hours (owner-confirmed). Online ordering is available 24/7 — that is not shop hours. */
+  shopHours: {
+    opens: '10:00',
+    closes: '20:00',
+    closedDays: ['Friday'],
+    timeZone: 'Asia/Karachi',
+  },
   phone: '03009631161',
   whatsapp: '03009631161',
   owner: {
