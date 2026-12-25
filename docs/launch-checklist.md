@@ -1,0 +1,32 @@
+# Launch checklist
+
+Status as of 2026-12-26. Code checks pass (typecheck, lint, build; 100 layout checks at 320–1366 px in English and Urdu with no overflow or JS errors).
+
+## Owner must provide
+- [ ] Correct Supabase project URL (current host does not resolve)
+- [ ] Owner-confirmed facts: "30+ years", founder name, certificate and purity-stamping claims, 25–30% advance refund policy
+- [ ] Bank transfer account details (or keep bank transfer hidden)
+- [ ] Cut-outs, sizes and consented test photos before any real try-on overlay
+
+## Host settings (Vercel)
+- [ ] NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+- [ ] NEXT_PUBLIC_SITE_URL (real https domain)
+- [ ] RESEND_API_KEY, MAIL_FROM, NOTIFY_EMAIL (without these, enquiries return 503)
+
+## Database
+- [ ] Apply migrations 0001–0005 in order; verify 0004 and 0005 on staging first
+- [ ] Create one admin user and set profiles.is_admin
+- [ ] Smoke test: cash on delivery order, bank proof upload, admin order status change, email delivery
+
+## Verified without the database
+- [x] Typecheck, lint, production build
+- [x] Layout and JS errors across main pages (English and Urdu, 320–1366 px)
+- [x] Unknown product returns 404; other pages return 200
+- [x] Quote requests return 503 when email is not configured (no invented recipient)
+- [x] Shop phone and hours in structured data
+
+## Deferred (not launch blockers)
+- Real camera try-on (needs cut-outs and phone testing; accuracy not yet measured)
+- Catalogue caching (performance)
+- Receipt with items and totals; cart stock limits; variant snapshot on orders (need data changes)
+- Admin "handled" status for messages and requests (needs a database column)
