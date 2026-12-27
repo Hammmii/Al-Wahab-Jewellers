@@ -3,13 +3,14 @@
 Status as of 2026-12-26. Code checks pass (typecheck, lint, build; 100 layout checks at 320–1366 px in English and Urdu with no overflow or JS errors).
 
 ## Owner must provide
-- [ ] Correct Supabase project URL (current host does not resolve)
-- [ ] Owner-confirmed facts: "30+ years", founder name, certificate and purity-stamping claims, 25–30% advance refund policy
-- [ ] Bank transfer account details (or keep bank transfer hidden)
+- [x] Supabase project URL and keys set (new project ahkmixxixdhpcfjuljre)
+- [x] Founder name (Sikandar Hayat) and purity claims confirmed by owner
+- [ ] Confirm "30+ years" and 25–30% advance refund policy
+- [ ] Bank transfer account details: admin will enter later
 - [ ] Cut-outs, sizes and consented test photos before any real try-on overlay
 
 ## Host settings (Vercel)
-- [ ] NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+- [x] NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (local .env.local; still needed on Vercel)
 - [ ] NEXT_PUBLIC_SITE_URL (real https domain)
 - [ ] RESEND_API_KEY, MAIL_FROM, NOTIFY_EMAIL (without these, enquiries return 503)
 
