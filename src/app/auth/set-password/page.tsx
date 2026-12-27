@@ -21,8 +21,17 @@ export default function SetPasswordPage() {
       setReady(false)
       return
     }
-    // The invite or recovery link signs the user in via the URL hash; read that session.
-    supabase.auth.getSession().then(({ data }) => setReady(Boolean(data.session)))
+    const params = new URLSearchParams(window.location.search)
+    const tokenHash = params.get('token_hash')
+    const type = params.get('type')
+    const verify = tokenHash && type
+      ? supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as 'invite' | 'recovery' })
+      : Promise.resolve({ error: null })
+    verify.then(() => {
+      // Remove the one-time token from the address bar once it is used.
+      if (tokenHash) window.history.replaceState(null, '', window.location.pathname)
+      supabase.auth.getSession().then(({ data }) => setReady(Boolean(data.session)))
+    })
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
