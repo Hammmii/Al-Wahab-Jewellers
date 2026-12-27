@@ -114,6 +114,7 @@ function groupBy<T, K extends string | number>(items: T[], keyFn: (item: T) => K
 async function attachVariantsAndImages(
   supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>,
   products: RawProduct[],
+  { strict = false }: { strict?: boolean } = {},
 ): Promise<Product[]> {
   if (products.length === 0) return []
 
@@ -129,7 +130,11 @@ async function attachVariantsAndImages(
         .order('position', { ascending: true }),
     ])
 
-  if (variantsError) logQueryError('attachVariants', variantsError)
+  if (variantsError) {
+    logQueryError('attachVariants', variantsError)
+    // A product page must never show "no variants" (wrong stock/price data) after a read failure.
+    if (strict) throw new Error('attachVariants failed')
+  }
   if (imagesError) logQueryError('attachImages', imagesError)
 
   const variantsByProduct = groupBy<RawVariant, string>(variants ?? [], (v) => v.product_id)
@@ -158,14 +163,32 @@ function toWebsearchPrefixTerm(term: string): string {
     .join(' ')
 }
 
-/** All active products, newest first. */
-export async function getProducts(): Promise<Product[]> {
-  if (!isConfigured()) {
-    if (process.env.NODE_ENV !== "production") console.warn('[products:getProducts] Supabase not configured')
-    return []
-  }
+/** Public product paths for the sitemap. */
+export async function getActiveProductSlugs(): Promise<string[]> {
   const supabase = await createClient()
   if (!supabase) return []
+
+  const { data, error } = await supabase.from('products').select('slug').eq('is_active', true)
+  if (error) {
+    logQueryError('getActiveProductSlugs', error)
+    return []
+  }
+  return (data ?? []).map(product => product.slug)
+}
+
+/** All active products, newest first. */
+export async function getProducts(): Promise<Product[]> {
+  return (await getCatalogue()) ?? []
+}
+
+// A failed read is different from an empty category.
+export async function getCatalogue(): Promise<Product[] | null> {
+  if (!isConfigured()) {
+    if (process.env.NODE_ENV !== "production") console.warn('[products:getProducts] Supabase not configured')
+    return null
+  }
+  const supabase = await createClient()
+  if (!supabase) return null
 
   const { data, error } = await supabase
     .from('products')
@@ -175,9 +198,9 @@ export async function getProducts(): Promise<Product[]> {
 
   if (error) {
     logQueryError('getProducts', error)
-    return []
+    return null
   }
-  if (!data) return []
+  if (!data) return null
 
   return attachVariantsAndImages(supabase, data as RawProduct[])
 }
@@ -224,52 +247,59 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     .eq('is_active', true)
     .maybeSingle()
 
+  // A query failure must surface as an error (error.tsx), not as a missing product (404).
   if (error) {
     logQueryError('getProductBySlug', error)
-    return null
+    throw new Error('getProductBySlug failed')
   }
   if (!data) return null
 
   const product = data as RawProduct
-  const [productWithRelations] = await attachVariantsAndImages(supabase, [product])
+  const [productWithRelations] = await attachVariantsAndImages(supabase, [product], { strict: true })
   return productWithRelations ?? null
 }
 
 /** Active products within a category (by category slug). */
-export async function getProductsByCategory(categorySlug: string): Promise<Product[]> {
+export async function getProductsByCategory(categorySlug: string): Promise<Product[] | null> {
   if (!isConfigured()) {
     if (process.env.NODE_ENV !== "production") console.warn('[products:getProductsByCategory] Supabase not configured')
-    return []
+    return null
   }
   const supabase = await createClient()
-  if (!supabase) return []
+  if (!supabase) return null
+
+  const { data: category, error: categoryError } = await supabase
+    .from('categories')
+    .select('id')
+    .eq('slug', categorySlug)
+    .maybeSingle()
+  if (categoryError) logQueryError('getProductsByCategory', categoryError)
+  if (!category) return categoryError ? null : []
 
   const { data, error } = await supabase
     .from('products')
     .select('*')
     .eq('is_active', true)
-    .filter('category_id', 'in', `(
-      select id from categories where slug = '${categorySlug.replace(/'/g, "''")}'
-    )`)
+    .eq('category_id', category.id)
     .order('created_at', { ascending: false })
 
   if (error) {
     logQueryError('getProductsByCategory', error)
-    return []
+    return null
   }
-  if (!data) return []
+  if (!data) return null
 
   return attachVariantsAndImages(supabase, data as RawProduct[])
 }
 
 /** Full-text + fuzzy search over active products. */
-export async function searchProducts(query: string): Promise<Product[]> {
+export async function searchProducts(query: string): Promise<Product[] | null> {
   if (!isConfigured() || !query.trim()) {
     if (!isConfigured()) if (process.env.NODE_ENV !== "production") console.warn('[products:searchProducts] Supabase not configured')
-    return []
+    return null
   }
   const supabase = await createClient()
-  if (!supabase) return []
+  if (!supabase) return null
 
   const term = query.trim()
 
@@ -308,9 +338,9 @@ export async function searchProducts(query: string): Promise<Product[]> {
 
   if (error) {
     logQueryError('searchProducts:fuzzy', error)
-    return []
+    return null
   }
-  if (!data) return []
+  if (!data) return null
 
   return attachVariantsAndImages(supabase, data as RawProduct[])
 }

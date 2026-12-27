@@ -1,24 +1,22 @@
-import type { Metadata } from 'next'
-import { Container, Section } from '@/components/common'
+import { publicMetadata } from '@/lib/public-metadata'
+import { Section } from '@/components/common'
 import { ContactForm } from '@/components/contact/contact-form'
 import { ContactHeading, ContactSidebar } from '@/components/contact/contact-sidebar'
 
-export const metadata: Metadata = {
-  title: 'Contact — Al-Wahab Jewellers',
-  description:
-    'Visit us at Sarafa Bazar, Shop 2, Multan, or send us a message.',
-}
+export const metadata = publicMetadata(
+  '/contact',
+  'Contact Al-Wahab Jewellers',
+  'Find phone numbers, WhatsApp and directions to Al-Wahab Jewellers at Shop 2 in Multan’s Sarafa Bazar.',
+)
 
 export default function ContactPage() {
   return (
-    <Section>
-      <Container>
-        <ContactHeading />
-        <div className="mt-12 grid gap-10 md:grid-cols-2">
-          <ContactForm />
-          <ContactSidebar />
-        </div>
-      </Container>
+    <Section spacing="tight">
+      <ContactHeading />
+      <div className="mx-auto mt-8 grid max-w-5xl items-start gap-6 md:grid-cols-[1.3fr_1fr]">
+        <ContactForm />
+        <ContactSidebar />
+      </div>
     </Section>
   )
 }

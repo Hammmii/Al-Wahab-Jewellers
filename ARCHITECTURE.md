@@ -12,7 +12,7 @@
    deny-by-default. The browser never receives data it isn't allowed to see — even if a
    route is misconfigured.
 3. **Three Supabase clients** (`@supabase/ssr`): `client.ts` (browser), `server.ts`
-   (RSCs / Route Handlers / Server Actions), `middleware.ts` (session refresh + route
+   (RSCs / Route Handlers / Server Actions), `proxy.ts` (session refresh + route
    guard). Plus `admin.ts` (service-role, **bypasses RLS, server-only**).
 4. **Money in PKR as `numeric`**, never float. Prices, rates, totals — all `numeric(12,2)`.
 5. **No fake data.** Gold rates come from a real source + admin override; reviews from
@@ -21,7 +21,7 @@
 ## Request → data flow
 ```
 Browser
-  → Next.js Edge Middleware (refresh Supabase session, guard /admin)
+  → Next.js proxy (`src/proxy.ts`, refresh Supabase session, guard /admin)
   → Server Component / Route Handler
     → src/lib/data/* (typed queries)
       → supabase server client (anon key + RLS, scoped to the user's JWT)
@@ -54,7 +54,7 @@ relevant paths. The client never writes directly to privileged tables.
 ## Folder structure
 ```
 src/
-  app/                  routes (App Router) + api/ + middleware
+  app/                  routes (App Router) + api/ + proxy.ts
   components/
     ui/                 shadcn/Radix primitives (re-skinned to the brand)
     layout/             Header, Footer, providers
@@ -85,7 +85,7 @@ supabase/
 - `next/image` with explicit `sizes` everywhere; `priority` only on the LCP hero.
 - Streaming via `<Suspense>` for below-the-fold sections (featured carousel, reviews).
 - Catalogue pages use ISR (`revalidate`) since product data changes infrequently.
-- Edge middleware for auth (cheap, global).
+- proxy (`src/proxy.ts`, Node.js runtime) for auth session refresh and the /admin guard.
 - GIN indexes on the products `tsvector` + `pg_trgm` for fast/fuzzy search.
 
 ## Type safety

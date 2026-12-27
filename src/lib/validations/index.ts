@@ -8,9 +8,10 @@ import { z } from 'zod'
 // Pakistani mobile: +92 3XX XXXXXXX or 03XX XXXXXXX
 const phoneSchema = z
   .string()
+  .trim()
   .min(1, 'Phone is required')
   .regex(
-    /^(\+92|0)?3\d{2}[- ]?\d{7}$/,
+    /^(?:(?:\+92|0092|92)[ -]?|0)?3\d{2}[ -]?\d{3}[ -]?\d{4}$/,
     'Enter a valid Pakistani mobile number, e.g. 0300 1234567',
   )
 

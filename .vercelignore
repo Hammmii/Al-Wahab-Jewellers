@@ -1,0 +1,10 @@
+.env*
+.mcp.json
+.claude
+.idx
+.git
+.next
+node_modules
+*.tsbuildinfo
+/docs
+/supabase

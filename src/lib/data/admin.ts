@@ -1,18 +1,19 @@
+import { getAdminUser } from '@/lib/auth/admin'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
 
 /**
  * Admin dashboard stats. Uses the service-role client (server-only) to count
- * rows across tables. Returns zeros when Supabase isn't configured.
+ * rows across tables. Unavailable counts stay distinct from confirmed zeroes.
  */
 export async function getAdminStats() {
   const empty = {
-    products: 0,
-    pendingOrders: 0,
-    newCustomDesigns: 0,
-    newContacts: 0,
+    products: null,
+    pendingOrders: null,
+    newCustomDesigns: null,
+    newContacts: null,
   }
-  if (!isSupabaseConfigured()) return empty
+  if (!isSupabaseConfigured() || !(await getAdminUser())?.isAdmin) return empty
   const supabase = createAdminClient()
   if (!supabase) return empty
 
@@ -32,9 +33,9 @@ export async function getAdminStats() {
   if (contact.error) console.error('[admin:getAdminStats] contact count failed:', contact.error.message)
 
   return {
-    products: products.count ?? 0,
-    pendingOrders: orders.count ?? 0,
-    newCustomDesigns: custom.count ?? 0,
-    newContacts: contact.count ?? 0,
+    products: products.count,
+    pendingOrders: orders.count,
+    newCustomDesigns: custom.count,
+    newContacts: contact.count,
   }
 }

@@ -1,35 +1,33 @@
-import Link from 'next/link'
+import { cache } from 'react'
 import type { Metadata } from 'next'
-import { Button } from '@/components/ui/button'
-import { Container, EmptyState, Section } from '@/components/common'
+import { notFound } from 'next/navigation'
+import { Container, Section } from '@/components/common'
 import { ProductDetail } from '@/components/products/product-detail'
 import { ProductJsonLd } from '@/components/seo/json-ld'
 import { getProductBySlug } from '@/lib/data/products'
 import { publicImageUrl } from '@/lib/storage'
 import { fromPrice } from '@/lib/domain'
 import { siteConfig } from '@/lib/site'
-import { IconRing } from '@/components/icons'
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}): Promise<Metadata> {
+const loadProduct = cache(getProductBySlug)
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const product = await loadProduct(slug)
   if (!product) {
     return {
-      title: `Not found — ${siteConfig.name}`,
+      title: 'Piece unavailable',
+      robots: { index: false, follow: true },
       description: siteConfig.description,
     }
   }
 
-  const imagePath =
-    product.images.find((i) => i.isPrimary)?.storagePath ?? product.images[0]?.storagePath
+  const imagePath = product.images.find((i) => i.isPrimary)?.storagePath ?? product.images[0]?.storagePath
   const imageUrl = imagePath ? publicImageUrl(imagePath) : null
 
   return {
     title: product.name,
+    alternates: { canonical: `/collections/${product.slug}` },
     description: product.description ?? siteConfig.description,
     openGraph: {
       title: product.name,
@@ -48,49 +46,35 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ purity?: string | string[] }>
 }) {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const [{ purity }, product] = await Promise.all([searchParams, loadProduct(slug)])
+  const initialPurity = typeof purity === 'string' ? purity.toLowerCase() : undefined
 
-  if (!product) {
-    return (
-      <Section>
-        <Container>
-          <EmptyState
-            icon={<IconRing className="h-10 w-10" />}
-            title="Piece not found"
-            description="This piece isn't available. It may have moved or sold."
-            action={
-              <Button asChild>
-                <Link href="/collections">Back to Collection</Link>
-              </Button>
-            }
-          />
-        </Container>
-      </Section>
-    )
-  }
+  if (!product) notFound()
 
   const price = fromPrice(product)
 
   return (
-    <Section>
+    <Section spacing="tight" container={false}>
       <ProductJsonLd
         name={product.name}
         description={product.description}
         slug={product.slug}
+        inStock={product.variants.some((v) => v.stock > 0)}
         price={price}
         imageUrls={product.images.map((i) => publicImageUrl(i.storagePath)).filter(Boolean)}
       />
       <Container>
-        <nav className="mb-6 text-sm text-muted-foreground">
-          <Link href="/collections" className="hover:text-primary">Collection</Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">{product.name}</span>
-        </nav>
-        <ProductDetail product={product} />
+        <ProductDetail
+          key={`${product.id}:${initialPurity ?? ''}`}
+          product={product}
+          initialPurity={initialPurity}
+        />
       </Container>
     </Section>
   )

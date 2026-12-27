@@ -119,7 +119,7 @@ src/
     validations/    # Shared Zod schemas
     email/          # Resend wrapper + React Email templates
   context/          # Gold rate provider
-  middleware.ts     # Auth session refresh + /admin guard
+  proxy.ts          # Auth session refresh + /admin guard (Next 16 proxy)
 supabase/
   migrations/       # Versioned SQL (source of truth)
   _apply_all.sql    # One-shot schema + seed script

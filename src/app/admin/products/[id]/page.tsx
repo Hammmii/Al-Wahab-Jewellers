@@ -23,6 +23,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     isFeatured: product.isFeatured,
     isActive: product.isActive,
     variants: product.variants.map((v) => ({
+      id: v.id,
       metalPurity: v.metalPurity,
       weightGrams: v.weightGrams ?? undefined,
       size: v.size ?? undefined,
@@ -33,17 +34,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   }
 
   return (
-    <div>
-      <h1 className="font-headline text-3xl text-foreground">Edit product</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{product.name}</p>
-      <div className="mt-6">
-        <ProductForm
-          initial={initial}
-          action={(values) => updateProductAction(id, values)}
-          categories={categories}
-          collections={collections}
-        />
-      </div>
-    </div>
+    <ProductForm
+      initial={initial}
+      action={updateProductAction.bind(null, id, product.variants, product.images)}
+      categories={categories}
+      collections={collections}
+    />
   )
 }

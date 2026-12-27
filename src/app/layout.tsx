@@ -1,50 +1,48 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Jost, Gulzar, Noto_Naskh_Arabic } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/toaster";
-import { GoldRateProvider } from "@/context/GoldRateContext";
-import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
-import { IntroLoader } from "@/components/loading/intro-loader";
 import { LanguageProvider } from "@/lib/i18n/language-context";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import { getLangFromCookie } from "@/lib/i18n/lang-cookie";
 
-// Bodoni Moda — high-fashion Didone display serif (the look luxury houses use).
-const fontDisplay = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+// The Latin and Urdu subsets ship with the application, including during offline builds.
+const fontDisplay = localFont({
+  src: "../../node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-wght-normal.woff2",
+  weight: "400 900",
   variable: "--font-display",
   display: "swap",
 });
 
-// Jost — geometric, editorial body sans (Futura-like). Pairs with the Didone.
-const fontBody = Jost({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+const fontBody = localFont({
+  src: "../../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-body",
   display: "swap",
 });
 
-// Gulzar — screen-optimized Nastaliq for the brand wordmark + large Urdu headings.
-const fontUrduDisplay = Gulzar({
-  subsets: ["arabic", "latin"],
-  weight: ["400"],
+const fontUrduDisplay = localFont({
+  src: "../../node_modules/@fontsource/gulzar/files/gulzar-arabic-400-normal.woff2",
+  weight: "400",
   variable: "--font-urdu-display",
   display: "swap",
+  adjustFontFallback: false,
+  preload: false,
 });
 
-// Noto Naskh Arabic — highly readable Naskh for Urdu body / UI text.
-const fontUrduBody = Noto_Naskh_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700"],
+const fontUrduBody = localFont({
+  src: "../../node_modules/@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-arabic-wght-normal.woff2",
+  weight: "400 700",
   variable: "--font-urdu-body",
   display: "swap",
+  adjustFontFallback: false,
+  preload: false,
 });
-
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -63,7 +61,7 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [
       {
-        url: "/Necklace.jpg",
+        url: siteConfig.shareImage,
         alt: `${siteConfig.name} — handcrafted gold jewellery`,
       },
     ],
@@ -73,7 +71,7 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     images: {
-      url: "/Necklace.jpg",
+      url: siteConfig.shareImage,
       alt: `${siteConfig.name} — handcrafted gold jewellery`,
     },
   },
@@ -102,19 +100,14 @@ export default async function RootLayout({
           fontUrduBody.variable
         )}
       >
-        <IntroLoader />
-        <LanguageProvider initialLang={lang}>
-        <GoldRateProvider>
-          <SmoothScrollProvider>
-            <div className="relative flex min-h-screen flex-col">
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </div>
-            <Toaster />
-          </SmoothScrollProvider>
-        </GoldRateProvider>
-        </LanguageProvider>
+        <MotionProvider><LanguageProvider initialLang={lang}>
+          <div className="relative flex min-h-screen flex-col">
+            <Header />
+            <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
+            <Footer />
+          </div>
+          <Toaster />
+        </LanguageProvider></MotionProvider>
       </body>
     </html>
   );

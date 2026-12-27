@@ -2,12 +2,12 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { ShopContact } from '@/components/common/shop-contact'
 import { Section, Container, SectionHeading } from '@/components/common'
 import { useT } from '@/lib/i18n/language-context'
 import { IconAlertTriangle } from '@/components/icons'
 
 export default function ErrorPage({
-  error,
   reset,
 }: {
   error: Error & { digest?: string }
@@ -22,7 +22,6 @@ export default function ErrorPage({
           <IconAlertTriangle className="h-8 w-8 md:h-10 md:w-10" />
         </span>
         <SectionHeading
-          eyebrow={error.digest ?? undefined}
           title={t('error.title')}
           subtitle={t('error.description')}
         />
@@ -33,6 +32,9 @@ export default function ErrorPage({
           <Button asChild variant="outline" size="lg">
             <Link href="/">{t('cta.backHome')}</Link>
           </Button>
+        </div>
+        <div className="mt-6">
+          <ShopContact />
         </div>
       </Container>
     </Section>

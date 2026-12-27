@@ -91,7 +91,7 @@
 │   │   ├── submissions.ts      # Contact/custom-design persistence
 │   │   ├── utils.ts            # cn(), etc.
 │   │   └── types/database.types.ts # Generated Supabase DB types
-│   ├── middleware.ts           # Thin wrapper around Supabase session refresh + /admin guard
+│   ├── proxy.ts                # Thin wrapper around Supabase session refresh + /admin guard
 │   └── types/model-viewer.d.ts # Model-viewer types
 ├── supabase/
 │   ├── migrations/             # Versioned SQL schema (source of truth)
@@ -181,7 +181,7 @@ The app is designed to degrade gracefully: if Supabase is not configured, public
 
 ## Data flow and architecture
 
-1. Browser request hits Edge middleware (`src/middleware.ts`) → refreshes Supabase session and guards `/admin`.
+1. Browser request hits proxy (`src/proxy.ts`, Node.js runtime) → refreshes Supabase session and guards `/admin`.
 2. Next.js renders a Server Component or Route Handler.
 3. Data layer (`src/lib/data/*`) uses the server Supabase client (`src/lib/supabase/server.ts`).
 4. Postgres enforces Row Level Security (RLS) per the signed-in user’s JWT.
@@ -193,7 +193,7 @@ Mutations go through Route Handlers (`src/app/api/*`) or Server Actions (`src/ap
 
 - `src/lib/supabase/client.ts` — browser client, bound by RLS.
 - `src/lib/supabase/server.ts` — server client for RSCs / Route Handlers / Server Actions, bound by RLS.
-- `src/lib/supabase/middleware.ts` — session refresh in Edge middleware.
+- `src/lib/supabase/middleware.ts` — session refresh in proxy.
 - `src/lib/supabase/admin.ts` — service-role client that **bypasses RLS**; server-only and never exposed to the client.
 
 ### Security model
@@ -253,8 +253,8 @@ RLS policies should be tested in isolation by impersonating anon / authenticated
 
 Two Claude subagents are defined in `.claude/agents/`:
 
-- **`architect`** (`glm-5.2`) — invoke for architecture, schema/RLS design, security, performance tradeoffs, and hard debugging.
-- **`code-reviewer`** (`glm-5.2`) — run as a pre-commit/PR gate for correctness, security, no-fake-data, accessibility, and simplification.
+- **`architect`** (`opus`) — invoke for architecture, schema/RLS design, security, performance tradeoffs, and hard debugging.
+- **`code-reviewer`** (`opus`) — run as a pre-commit/PR gate for correctness, security, no-fake-data, accessibility, and simplification.
 
 Use them for non-trivial decisions and before shipping code.
 
@@ -277,7 +277,7 @@ Use them for non-trivial decisions and before shipping code.
 - `src/lib/data/products.ts` — public product queries.
 - `src/lib/data/admin-products.ts` — admin product queries (service-role).
 - `src/lib/supabase/*` — all Supabase clients.
-- `src/middleware.ts` — auth session refresh + admin route guard.
+- `src/proxy.ts` — auth session refresh + admin route guard.
 - `next.config.ts` — build quality-gate flags.
 - `tailwind.config.ts` + `src/app/globals.css` — brand theme.
 
@@ -289,3 +289,18 @@ Use them for non-trivial decisions and before shipping code.
 - [ ] User input is validated with Zod before use.
 - [ ] No secrets are logged or rendered.
 - [ ] No fake data is surfaced to customers.
+
+## Browser performance and search visibility
+
+- Use Chrome DevTools MCP for performance traces and rendered page inspection. Use Playwright to verify interactions at phone and laptop widths in English and Urdu. Record repeatable lab results separately from real-user data. A single trace cannot establish field INP or a sustained frame rate.
+- Prefer transform and opacity for motion. Avoid animating layout dimensions or position and avoid costly filters on large surfaces. Respect reduced motion and reserve space for dynamic content.
+- Render primary content and semantic structure in the initial HTML. Keep decorative effects independent of text visibility and controls.
+- Reserve media space with intrinsic dimensions or a stable aspect ratio. Prioritize the single likely LCP image per page, lazy-load below-the-fold imagery, and use `font-display: swap`.
+- Give public pages distinct titles, descriptions, canonical URLs and share metadata. Keep private and transactional routes out of search results. List only intended canonical URLs in the sitemap and use real update dates when available. Add relevant JSON-LD for verified shop or product details and check that its images resolve.
+
+## Delegation for larger storefront changes
+
+- The main thread owns the brief, integration, tests, commits, and deployment decisions. Keep routine edits and follow-up checks in the main thread.
+- Use a UI specialist for new visual directions, typography, responsive layout, or motion. Apply the storefront design brief and verify rendered English and Urdu states.
+- Use a performance and SEO auditor for Chrome traces, Lighthouse, crawlability, and structured data. Return evidence, the priority of each finding, and the affected route or file.
+- Use a read-only repository explorer for broader changes that need a map of existing patterns. Use the lighter available model or reasoning setting for inventory work when the session supports it.

@@ -28,9 +28,15 @@ export function GoldRateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true
 
+    const controller = new AbortController()
+    let pending = false
     const load = async () => {
+      if (pending) return
+      pending = true
+      setIsLoading(true)
       try {
-        const res = await fetch('/api/gold-rates', { cache: 'no-store' })
+        const res = await fetch('/api/gold-rates', { cache: 'no-store', signal: controller.signal })
+        if (!res.ok) throw new Error()
         const data = (await res.json()) as { rates: GoldRate[] | null; lastUpdated: string | null }
         if (!active) return
         setRates(data.rates)
@@ -41,15 +47,19 @@ export function GoldRateProvider({ children }: { children: ReactNode }) {
           setLastUpdated(null)
         }
       } finally {
+        pending = false
         if (active) setIsLoading(false)
       }
     }
 
     load()
-    // Refresh hourly while the tab is open.
-    const id = setInterval(load, 60 * 60 * 1000)
+    const onVisible = () => { if (!document.hidden) void load() }
+    document.addEventListener('visibilitychange', onVisible)
+    const id = setInterval(onVisible, 5 * 60 * 1000)
     return () => {
       active = false
+      controller.abort()
+      document.removeEventListener('visibilitychange', onVisible)
       clearInterval(id)
     }
   }, [tick])

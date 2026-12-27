@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button'
 import { SectionHeading } from '@/components/common'
 import { Reveal } from '@/components/motion/reveal'
-import GoldbarVideo from '@/components/GoldbarVideo'
+import Image from 'next/image'
 import { useT } from '@/lib/i18n/language-context'
 import Link from 'next/link'
 
@@ -13,10 +13,10 @@ export function HeritageSection() {
     <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
       <Reveal>
         <div
-          className="overflow-hidden rounded-xl border border-border bg-black"
-          style={{ aspectRatio: '6 / 7', minHeight: 320 }}
+          className="relative overflow-hidden rounded-xl border border-border bg-card"
+          style={{ aspectRatio: '6 / 5' }}
         >
-          <GoldbarVideo />
+          <Image src="/Ring1.jpg" alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
         </div>
       </Reveal>
       <Reveal delay={0.1}>

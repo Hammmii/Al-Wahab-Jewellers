@@ -3,7 +3,7 @@ import type { GoldRate, Karat } from '@/lib/gold-rates'
 
 /**
  * Real gold rates only. Reads the `current_gold_rates` view (latest row per
- * karat; manual overrides win). Returns null when Supabase is unconfigured or
+ * karat, with manual entries winning ties). Returns null when Supabase is unconfigured or
  * has no rate rows — it NEVER invents a number (project no-fake-data rule).
  */
 export async function getCurrentGoldRates(): Promise<GoldRate[] | null> {

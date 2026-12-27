@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Pre-commit quality gate. Reviews a diff/changeset for correctness, security (Supabase RLS, no secrets to client), the NO-FAKE-DATA rule, accessibility, and simplification. Run before any commit or PR.
-model: glm-5.2
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

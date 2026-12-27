@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from './configured'
 
 /**
  * Refreshes the auth session on every matched request and guards admin routes.
- * Invoked from `src/middleware.ts`. No-ops cleanly when Supabase isn't configured.
+ * Invoked from `src/proxy.ts`. No-ops cleanly when Supabase isn't configured.
  */
 export async function updateSession(request: NextRequest) {
   // Before Supabase is wired up, skip session handling entirely.

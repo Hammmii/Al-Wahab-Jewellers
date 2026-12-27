@@ -4,23 +4,30 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common'
 import { useT } from '@/lib/i18n/language-context'
-import { IconRing, IconCertificate, IconGift, IconLocation } from '@/components/icons'
+import { ShoppingBag, Mail, Plus, ChartNoAxesCombined } from 'lucide-react'
+import { IconRing, IconCertificate, IconGift } from '@/components/icons'
 import type { ComponentType } from 'react'
 
 const DASH_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   ring: IconRing,
-  certificate: IconCertificate,
+  messages: Mail,
   gift: IconGift,
-  location: IconLocation,
+  orders: ShoppingBag,
 }
 
 // ── Dashboard ──────────────────────────────────────────────
 export function DashboardHeading() {
   const t = useT()
   return (
-    <div>
-      <h1 className="font-headline text-3xl text-foreground">{t('admin.dashboard')}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t('admin.overview')}</p>
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 className="font-headline text-3xl text-foreground">{t('admin.dashboard')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('admin.overview')}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="outline" className="px-3"><Link href="/admin/gold-rates"><ChartNoAxesCombined /> {t('admin.goldRatesNav')}</Link></Button>
+        <Button asChild className="px-3"><Link href="/admin/products/new"><Plus /> {t('admin.addProduct')}</Link></Button>
+      </div>
     </div>
   )
 }
@@ -28,18 +35,18 @@ export function DashboardHeading() {
 export function DashboardCards({
   cards,
 }: {
-  cards: { labelKey: 'admin.productsCount'|'admin.pendingOrders'|'admin.customRequests'|'admin.messages'; hintKey: 'admin.manageCatalogue'|'admin.awaitingConfirm'|'admin.newBespoke'|'admin.newContacts'; href: string; value: number; iconKey: string }[]
+  cards: { labelKey: 'admin.productsCount'|'admin.pendingOrders'|'admin.customRequests'|'admin.messages'; hintKey: 'admin.manageCatalogue'|'admin.awaitingConfirm'|'admin.newBespoke'|'admin.newContacts'; href: string; value: number | null; iconKey: string }[]
 }) {
   const t = useT()
   return (
-    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((c) => {
         const Icon = DASH_ICONS[c.iconKey] ?? IconRing
         return (
           <Link key={c.labelKey} href={c.href} className="surface-card rounded-xl p-5 transition-colors hover:border-primary/40">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-primary"><Icon className="h-6 w-6" /></span>
-              <span className="font-headline text-3xl text-foreground">{c.value}</span>
+              <span className="font-headline text-3xl text-foreground">{c.value ?? '—'}</span>
             </div>
             <p className="mt-3 font-medium text-foreground">{t(c.labelKey)}</p>
             <p className="text-xs text-muted-foreground">{t(c.hintKey)}</p>
@@ -54,7 +61,7 @@ export function DashboardCards({
 export function ProductsHeading({ count }: { count: number }) {
   const t = useT()
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="font-headline text-3xl text-foreground">{t('admin.productsNav')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{count} {t('admin.inCatalogue')}</p>
@@ -85,7 +92,7 @@ export function ProductsTableHead() {
       <th className="px-4 py-3">{t('admin.colProduct')}</th>
       <th className="px-4 py-3">{t('admin.colPrice')}</th>
       <th className="px-4 py-3">{t('admin.colStatus')}</th>
-      <th className="px-4 py-3 text-right">{t('admin.colActions')}</th>
+      <th className="px-4 py-3 text-end">{t('admin.colActions')}</th>
     </tr>
   )
 }
@@ -125,7 +132,7 @@ export function OrdersEmpty() {
   return (
     <div className="mt-8">
       <EmptyState
-        icon={<IconRing className="h-10 w-10" />}
+        icon={<ShoppingBag className="h-10 w-10" />}
         title={t('admin.noOrders')}
         description={t('admin.noOrdersDesc')}
       />

@@ -3,11 +3,11 @@
  */
 
 // Pakistani numbering ( lakh/crore grouping: 12,34,567 ).
-const pkrGrouping = new Intl.NumberFormat('en-PK')
+const pkrGrouping = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 })
 
-/** Whole-rupee PKR with Pakistani grouping, e.g. "Rs 1,234,567". */
+/** PKR with up to two decimal places, e.g. "Rs 1,234,567". */
 export function formatPKR(amount: number): string {
-  return `Rs ${pkrGrouping.format(Math.round(amount || 0))}`
+  return `Rs ${pkrGrouping.format(amount || 0)}`
 }
 
 /** Compact PKR for tight spaces, e.g. "Rs 1.2M" / "Rs 350K". */
@@ -47,9 +47,9 @@ export function phoneE164(phone: string): string {
   if (digits.length === 11 && digits.startsWith('0')) {
     return `+92${digits.slice(1)}`
   }
-  if (digits.length === 12 && digits.startsWith('92')) {
-    return `+${digits}`
-  }
+  if (digits.length === 10 && digits.startsWith('3')) return `+92${digits}`
+  if (digits.length === 12 && digits.startsWith('92')) return `+${digits}`
+  if (digits.length === 14 && digits.startsWith('0092')) return `+${digits.slice(2)}`
   return phone
 }
 

@@ -1,83 +1,131 @@
 'use client'
 
+import { useLang } from '@/lib/i18n/language-context'
+import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import Image from 'next/image'
+import { useReducedMotion } from 'motion/react'
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
 import { cn } from '@/lib/utils'
 import { publicImageUrl } from '@/lib/storage'
 import type { ProductImage } from '@/lib/domain'
 
 export function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
-  const [active, setActive] = useState(0)
-  const sorted = [...images].sort((a, b) => a.position - b.position)
+  const { rtl } = useLang()
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [zoomed, setZoomed] = useState(false)
+  const reduceMotion = useReducedMotion()
+  const motionDuration = reduceMotion ? 0 : 180
+  const sorted = [...images]
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.position - b.position)
+    .map((image) => ({ ...image, src: publicImageUrl(image.storagePath) }))
+    .filter((image) => image.src)
+  const active = Math.max(
+    0,
+    sorted.findIndex((image) => image.id === activeId),
+  )
   const current = sorted[active]
-  const src = current ? publicImageUrl(current.storagePath) : ''
 
-  if (sorted.length === 0) {
+  if (!current) {
     return (
       <div className="flex aspect-square items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
-        No image
+        {rtl ? 'تصویر دستیاب نہیں' : 'No image available'}
       </div>
     )
   }
 
   return (
-    <div className="grid gap-4">
-      <div className="surface-card relative aspect-square overflow-hidden rounded-xl">
+    <figure aria-label={rtl ? 'زیور کی تصاویر' : 'Product gallery'} className="grid min-w-0 gap-3">
+      <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-card">
         <TransformWrapper
-          initialScale={1}
+          key={current.id}
           minScale={1}
           maxScale={4}
           centerOnInit
-          wheel={{ step: 0.05 }}
-          doubleClick={{ mode: 'zoomIn', step: 0.7 }}
+          wheel={{ disabled: true }}
+          panning={{ disabled: !zoomed }}
+          autoAlignment={{ disabled: Boolean(reduceMotion) }}
+          onTransform={(_, { scale }) => setZoomed(scale > 1.01)}
+          velocityAnimation={{ disabled: Boolean(reduceMotion) }}
+          doubleClick={{ mode: 'zoomIn', step: 0.7, animationTime: motionDuration }}
         >
-          <TransformComponent
-            wrapperClass="!h-full !w-full"
-            contentClass="!h-full !w-full"
-          >
-            {src ? (
-              <Image
-                src={src}
-                alt={current.altText ?? name}
-                width={1000}
-                height={1000}
-                className="h-full w-full object-cover"
-                priority
-              />
-            ) : null}
-          </TransformComponent>
+          {({ zoomIn, zoomOut, resetTransform }) => (
+            <>
+              <TransformComponent wrapperClass="!h-full !w-full" contentClass="!relative !h-full !w-full">
+                <Image
+                  src={current.src}
+                  alt={current.altText || name}
+                  sizes="(min-width: 1440px) 680px, (min-width: 768px) 51vw, 94vw"
+                  fill
+                  className="object-contain"
+                  preload={active === 0}
+                  draggable={false}
+                />
+              </TransformComponent>
+              <div className="absolute bottom-3 end-3 flex rounded-full border border-border bg-background/90 text-foreground">
+                <button
+                  type="button"
+                  aria-label={rtl ? 'تصویر چھوٹی کریں' : 'Zoom out'}
+                  onClick={() => zoomOut(0.5, motionDuration)}
+                  className="grid size-11 place-items-center rounded-full hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <ZoomOut aria-hidden="true" size={19} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={rtl ? 'اصل سائز' : 'Reset zoom'}
+                  onClick={() => resetTransform(motionDuration)}
+                  className="grid size-11 place-items-center rounded-full hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <RotateCcw aria-hidden="true" size={18} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={rtl ? 'تصویر بڑی کریں' : 'Zoom in'}
+                  onClick={() => zoomIn(0.5, motionDuration)}
+                  className="grid size-11 place-items-center rounded-full hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <ZoomIn aria-hidden="true" size={19} />
+                </button>
+              </div>
+            </>
+          )}
         </TransformWrapper>
-        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-background/70 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
-          Hover / scroll to zoom
-        </span>
       </div>
 
-      {sorted.length > 1 ? (
-        <div className="grid grid-cols-4 gap-3">
-          {sorted.map((img, i) => (
-            <button
-              key={img.id}
-              type="button"
-              onClick={() => setActive(i)}
-              className={cn(
-                'relative aspect-square overflow-hidden rounded-lg border transition-colors',
-                i === active ? 'border-primary' : 'border-border hover:border-primary/40',
-              )}
-              aria-label={`View image ${i + 1}`}
-              aria-pressed={i === active}
-            >
-              <Image
-                src={publicImageUrl(img.storagePath)}
-                alt={img.altText ?? `${name} view ${i + 1}`}
-                fill
-                sizes="120px"
-                className="object-cover"
-              />
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+      {sorted.length > 1 && (
+        <>
+          <figcaption aria-live="polite" className="sr-only">
+            {rtl ? `تصویر ${active + 1}، کل ${sorted.length}` : `Image ${active + 1} of ${sorted.length}`}
+          </figcaption>
+          <div className="flex flex-wrap gap-2">
+            {sorted.map((image, index) => (
+              <button
+                key={image.id}
+                type="button"
+                onClick={() => {
+                  if (image.id !== current.id) setZoomed(false)
+                  setActiveId(image.id)
+                }}
+                className={cn(
+                  'relative size-14 overflow-hidden rounded-md border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:size-[72px]',
+                  index === active ? 'border-primary' : 'border-border hover:border-primary/60',
+                )}
+                aria-label={rtl ? `تصویر ${index + 1} دیکھیں` : `View image ${index + 1}`}
+                aria-pressed={index === active}
+              >
+                <Image
+                  src={image.src}
+                  alt=""
+                  fill
+                  sizes="(min-width: 640px) 72px, 56px"
+                  className="object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </figure>
   )
 }

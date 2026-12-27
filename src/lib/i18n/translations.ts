@@ -6,6 +6,11 @@ export type Lang = 'en' | 'ur'
  */
 export const translations = {
   // Brand / nav
+  'home.intro': { en: 'Handcrafted gold jewellery from our family workshop in Multan. Explore the collection or commission your own piece.', ur: 'ملتان میں ہمارے خاندان کے ہاتھ سے بنے سونے کے زیورات دیکھیں یا اپنی پسند کا زیور بنوائیں۔' },
+  'product.details': { en: 'View piece', ur: 'تفصیل دیکھیں' },
+  'product.added': { en: 'Added to cart', ur: 'کارٹ میں شامل ہو گیا' },
+  'nav.menu': { en: 'Menu', ur: 'مینو' },
+  'nav.skipToContent': { en: 'Skip to content', ur: 'مرکزی مواد پر جائیں' },
   'nav.home': { en: 'Home', ur: 'صفحہ اول' },
   'nav.collections': { en: 'Collections', ur: 'مجموعہ' },
   'nav.customDesign': { en: 'Create Your Design', ur: 'اپنا ڈیزائن بنوائیں' },
@@ -32,11 +37,11 @@ export const translations = {
 
   // Trust
   'trust.location': { en: 'Multan Sarafa Bazar, Shop 2', ur: 'ملتان سرافہ بازار، دکان 2' },
-  'trust.hallmarked': { en: 'Pure Gold', ur: 'خالص سونا' },
+  'trust.hallmarked': { en: 'Genuine gold', ur: 'اصلی سونا' },
   'trust.payment': { en: 'COD and Bank Transfer', ur: 'کیش آن ڈیلیوری و بینک' },
 
   // Gold rate
-  'gold.title': { en: "Today's Gold Rate", ur: 'آج کا سونے کا ریٹ' },
+  'gold.title': { en: "Gold rates", ur: 'سونے کے ریٹ' },
   'gold.perTola': { en: 'Gold / Tola', ur: 'سونا / تولہ' },
   'gold.unavailable': { en: 'Rate unavailable', ur: 'ریٹ دستیاب نہیں' },
   'gold.lastUpdated': { en: 'Last updated', ur: 'آخری اپڈیٹ' },
@@ -44,7 +49,7 @@ export const translations = {
 
   // Product
   'product.from': { en: 'From', ur: 'شروع' },
-  'product.addToCart': { en: 'Add', ur: 'شامل کریں' },
+  'product.addToCart': { en: 'Add to cart', ur: 'کارٹ میں ڈالیں' },
   'product.save': { en: 'Save', ur: 'محفوظ کریں' },
   'product.saved': { en: 'Saved', ur: 'محفوظ شدہ' },
   'product.enquire': { en: 'Enquire', ur: 'پوچھیں' },
@@ -56,8 +61,6 @@ export const translations = {
   'product.madeToOrder': { en: 'Made to order', ur: 'آرڈر پر تیار' },
   'product.available': { en: 'available', ur: 'دستیاب' },
   'product.notFound': { en: 'Piece not found', ur: 'شے نہیں ملی' },
-  'product.notFoundDesc': { en: 'This piece is not available. It may have moved or sold.', ur: 'یہ شے دستیاب نہیں۔' },
-  'product.backToCollection': { en: 'Back to Collection', ur: 'مجموعے پر واپس' },
   'product.collection': { en: 'Collection', ur: 'مجموعہ' },
 
   // Not found
@@ -72,10 +75,10 @@ export const translations = {
 
   // Collections
   'collections.title': { en: 'Our Jewellery', ur: 'ہمارا زیور' },
-  'collections.subtitle': { en: 'Browse our gold. Each piece is hallmarked, hand finished, and ready to be inherited.', ur: 'ہمارا سونا دیکھیں۔ ہر شے خالص اور ہاتھ سے بنی ہے۔' },
+  'collections.subtitle': { en: 'Compare gold purity and prices, or narrow the collection to pieces in stock.', ur: 'ڈیزائن، قیراط اور قیمت کے لحاظ سے زیورات دیکھیں۔' },
   'collections.all': { en: 'All', ur: 'تمام' },
-  'collections.empty': { en: 'No pieces here yet', ur: 'ابھی کوئی شے نہیں' },
-  'collections.emptyDesc': { en: "We are adding to this collection soon. Visit our showroom, or commission a custom piece.", ur: 'ہم جلد یہاں اشیاء شامل کریں گے۔' },
+  'collections.empty': { en: 'No pieces to display', ur: 'ابھی کوئی شے نہیں' },
+  'collections.emptyDesc': { en: "Please try again later or contact our showroom about a custom piece.", ur: 'دوبارہ کوشش کریں یا اپنی پسند کا زیور بنوانے کے لیے رابطہ کریں۔' },
   'collections.searchResults': { en: 'Search results for', ur: 'تلاش کے نتائج برائے' },
   'collections.noSearchResults': { en: 'No pieces match your search', ur: 'آپ کی تلاش سے کوئی شے نہیں ملی' },
   'collections.noSearchResultsDesc': { en: 'Try a different keyword, or browse the full collection.', ur: 'کوئی اور لفظ آزمائیں، یا پورا مجموعہ دیکھیں۔' },
@@ -90,7 +93,7 @@ export const translations = {
   'cart.checkout': { en: 'Proceed to Checkout', ur: 'چیک آؤٹ' },
   'cart.clear': { en: 'Clear cart', ur: 'ٹوکری خالی کریں' },
   'cart.remove': { en: 'Remove', ur: 'ہٹائیں' },
-  'cart.selection': { en: 'Your selection', ur: 'آپ کی انتخاب' },
+  'cart.selection': { en: 'Your selection', ur: 'آپ کا انتخاب' },
   'cart.items': { en: 'items', ur: 'اشیاء' },
 
   'order.title': { en: 'Checkout', ur: 'چیک آؤٹ' },
@@ -146,7 +149,7 @@ export const translations = {
   'contact.reachUs': { en: 'Reach us', ur: 'ہم سے رابطہ' },
   'contact.reachDesc': { en: 'Call or WhatsApp: 0300 9631161. You can also send us a message and we will reply shortly.', ur: 'فون یا واٹس ایپ: 0300 9631161۔ آپ ہمیں پیغام بھیج سکتے ہیں، ہم جلد جواب دیں گے۔' },
   'contact.hours': { en: 'Showroom hours', ur: 'دکان کے اوقات' },
-  'contact.hoursDesc': { en: 'Opening hours will be confirmed with the shop.', ur: 'اوقات کی تصدیق جاری ہے۔' },
+  'contact.hoursValue': { en: 'Daily 10 am to 8 pm, closed Friday', ur: 'روزانہ صبح ۱۰ بجے سے رات ۸ بجے تک، جمعہ کو بند' },
   'field.name': { en: 'Name', ur: 'نام' },
   'field.email': { en: 'Email', ur: 'ای میل' },
   'field.phone': { en: 'Phone', ur: 'فون' },
@@ -196,14 +199,14 @@ export const translations = {
   'custom.q2': { en: 'Can I use my own gold or stones?', ur: 'کیا میں اپنا سونا یا پتھر لے سکتا ہوں؟' },
   'custom.a2': { en: 'Yes. You can exchange old jewellery toward your piece, or set stones you already own. We weigh and value them honestly.', ur: 'جی ہاں۔ آپ پرانا زیور اپنے نئے زیور میں شامل کر سکتے ہیں، یا اپنے پتھر جڑوا سکتے ہیں۔ ہم ایمانداری سے وزن اور قیمت بتائیں گے۔' },
   'custom.q3': { en: 'Is there an advance?', ur: 'کیا پیشگی رقم لگتی ہے؟' },
-  'custom.a3': { en: 'Usually a 25–30% advance to begin, balance on delivery. It is fully refundable until the wax approval.', ur: 'عام طور پر شروع میں 25 سے 30 فیصد اگلاں، باقی ڈیلیوری پر۔ موم کی منظوری تک یہ پوری واپس ہو سکتی ہے۔' },
+  'custom.a3': { en: 'The shop confirms the advance and payment terms with you before any work begins.', ur: 'کام شروع ہونے سے پہلے دکان آپ کے ساتھ ایڈوانس اور ادائیگی کی شرائط کی تصدیق کرتی ہے۔' },
   'custom.q4': { en: 'Is my design confidential?', ur: 'کیا میرا ڈیزائن خفیہ رہے گا؟' },
   'custom.a4': { en: 'Always. Your design is yours; we will not make it for anyone else.', ur: 'ہمیشہ۔ آپ کا ڈیزائن صرف آپ کا ہے؛ ہم اسے کسی اور کے لیے نہیں بنائیں گے۔' },
 
   // Try-on
   'tryon.eyebrow': { en: 'Preview Studio', ur: 'پریویو اسٹوڈیو' },
   'tryon.title': { en: 'See it before it is yours', ur: 'خریدنے سے پہلے دیکھیں' },
-  'tryon.subtitle': { en: 'Upload a photo and place a piece on it to gauge scale and style.', ur: 'اپنی تصویر اپ لوڈ کریں اور زیور کو اس پر رکھ کر اندازہ لگائیں کہ کیسا لگے گا۔' },
+  'tryon.subtitle': { en: 'Choose a photo and move a jewellery outline to explore size and placement. Your photo stays on your device.', ur: 'اپنی تصویر منتخب کریں اور زیور کا خاکہ اس پر رکھ کر سائز کا اندازہ لگائیں۔ تصویر آپ کے آلے پر ہی رہے گی۔' },
   'tryon.realTitle': { en: 'Try on for real', ur: 'اصل میں پہن کر دیکھیں' },
   'tryon.realDesc': { en: 'The best preview is the real thing. Visit us at Sarafa Bazar, Shop 2, Multan.', ur: 'اصل چیز سے بہتر کوئی پیش نظارہ نہیں۔ ہمارے پاس آئیں: سرافہ بازار، دکان 2، ملتان۔' },
   'tryon.honestEyebrow': { en: 'How it works', ur: 'یہ کیسے کام کرتا ہے' },
@@ -227,23 +230,23 @@ export const translations = {
   // About
   'about.title': { en: 'A Family of Goldsmiths', ur: 'سوناروں کا خاندان' },
   'about.eyebrow': { en: 'Our Story', ur: 'ہماری کہانی' },
-  'about.intro': { en: 'Al-Wahab Jewellers is a family-run shop in Multan’s Sarafa Bazar, led by Sikandar Hayat, who has worked in gold for more than 30 years.', ur: 'الوہاب جیولرز ملتان کے سرافہ بازار میں ایک خاندانی دکان ہے، جس کی قیادت سکندر حیات کر رہے ہیں، جو سونے کے کام میں 30 سال سے زیادہ کا تجربہ رکھتے ہیں۔' },
+  'about.intro': { en: 'Al-Wahab Jewellers is a family-run shop in Multan’s Sarafa Bazar, led by Sikandar Hayat, who works in gold.', ur: 'الوہاب جیولرز ملتان کے سرافہ بازار میں ایک خاندانی دکان ہے، جس کی قیادت سکندر حیات کر رہے ہیں، جو سونے کے کام سے وابستہ ہیں۔' },
   'about.storyEyebrow': { en: 'What we do', ur: 'ہم کیا کرتے ہیں' },
   'about.storyTitle': { en: 'Gold, honestly made', ur: 'خالص سونا، ایمانداری سے بنا' },
-  'about.storyP1': { en: 'Led by Sikandar Hayat, we work only in genuine gold. Every piece is weighed, stamped for purity, and finished by hand. With more than 30 years in the trade, the result is jewellery meant to be worn, loved, and passed on.', ur: 'سکندر حیات کی زیر نگرانی، ہم صرف خالص سونے میں کام کرتے ہیں۔ ہر زیور کا وزن کیا جاتا ہے، پاکیزگی کے لیے مہر لگائی جاتی ہے، اور ہاتھ سے تیار کیا جاتا ہے۔ 30 سال سے زیادہ کے تجربے کے ساتھ، نتیجہ ایسا زیور ہے جسے پہنا، پسند کیا اور آگے منتقل کیا جا سکے۔' },
+  'about.storyP1': { en: 'Led by Sikandar Hayat, we work only in genuine gold. Every piece is weighed, stamped for purity, and finished by hand. The result is jewellery meant to be worn, loved, and passed on.', ur: 'سکندر حیات کی زیر نگرانی، ہم صرف خالص سونے میں کام کرتے ہیں۔ ہر زیور کا وزن کیا جاتا ہے، پاکیزگی کے لیے مہر لگائی جاتی ہے، اور ہاتھ سے تیار کیا جاتا ہے۔ نتیجہ ایسا زیور ہے جسے پہنا، پسند کیا اور آگے منتقل کیا جا سکے۔' },
   'about.valuesEyebrow': { en: 'What we stand for', ur: 'ہماری اقدار' },
   'about.valuesTitle': { en: 'Our Promise', ur: 'ہمارا وعدہ' },
   'about.v1Title': { en: 'Honest Metal', ur: 'خالص دھات' },
   'about.v1Body': { en: 'Every piece is genuine gold, weighed and purity-stamped. Never plated, never short.', ur: 'ہر زیور خالص سونے کا ہے، وزن اور پاکیزگی کے ساتھ مہر شدہ۔ نہ سہی جھلی والا، نہ کم وزن۔' },
   'about.v2Title': { en: 'Authenticated', ur: 'تصدیق شدہ' },
-  'about.v2Body': { en: 'Each purchase comes with a certificate of authenticity, so you know exactly what you’re buying.', ur: 'ہر خریداری کے ساتھ تصدیق نامہ ملتا ہے، تاکہ آپ جان سکیں کہ آپ کیا خرید رہے ہیں۔' },
+  'about.v2Body': { en: 'Every piece is weighed and stamped for purity, so you know exactly what you’re buying.', ur: 'ہر زیور کا وزن کیا جاتا ہے اور پاکیزگی کی مہر لگائی جاتی ہے، تاکہ آپ جان سکیں کہ آپ کیا خرید رہے ہیں۔' },
   'about.v3Title': { en: 'Made by Hand', ur: 'ہاتھ سے بنا' },
   'about.v3Body': { en: 'We finish every piece by hand, blending traditional craft with thoughtful design.', ur: 'ہم ہر زیور کو ہاتھ سے تیار کرتے ہیں، پرانے طریقوں اور سوچے سمجھے ڈیزائن کے ساتھ۔' },
   'about.v4Title': { en: 'Rooted in Multan', ur: 'ملتان کا حصہ' },
   'about.v4Body': { en: 'We are proudly based in Sarafa Bazar (Shop 2), the historic heart of the city’s gold trade.', ur: 'ہم فخر سے سرافہ بازار (دکان 2) میں ہیں، جو شہر کے سونے کے کاروبار کا پرانا مرکز ہے۔' },
 
   // Sections
-  'section.featured': { en: 'Featured Masterpieces', ur: 'نمایاں شاہکار' },
+  'section.featured': { en: 'Featured jewellery', ur: 'نمایاں شاہکار' },
   'section.featuredSub': { en: 'A selection of our finest pieces, each crafted from genuine gold and finished by hand.', ur: 'ہمارے بہترین نمونے، ہر ایک خالص سونے سے ہاتھ سے بنا۔' },
   'section.categories': { en: 'Shop by Category', ur: 'قسم کے مطابق منتخب کریں' },
   'section.categoriesSub': { en: 'Find gold for every occasion.', ur: 'ہر موقع کے لیے سونا تلاش کریں۔' },
@@ -289,6 +292,8 @@ export const translations = {
   // Admin — shell / nav
   'admin.dashboard': { en: 'Dashboard', ur: 'ڈیش بورڈ' },
   'admin.productsNav': { en: 'Products', ur: 'مصنوعات' },
+  // ur: needs native review
+  'admin.waOrderText': { en: 'Al-Wahab Jewellers: about your order', ur: 'الوہاب جیولرز: آپ کے آرڈر کے بارے میں' },
   'admin.ordersNav': { en: 'Orders', ur: 'آرڈرز' },
   'admin.goldRatesNav': { en: 'Gold Rates', ur: 'سونے کے ریٹ' },
   'admin.signOut': { en: 'Sign out', ur: 'سائن آؤٹ' },
@@ -351,6 +356,129 @@ export const translations = {
   'admin.colDate': { en: 'Date', ur: 'تاریخ' },
   'admin.codShort': { en: 'COD', ur: 'کیش آن ڈیلیوری' },
   'admin.bankShort': { en: 'Bank transfer', ur: 'بینک ٹرانسفر' },
+
+  // ─── Product page ───
+  'metal.silver': { en: 'Silver', ur: 'چاندی' },
+  'product.enquiryMessage': { en: 'Assalam-o-alaikum, I’d like to ask about {name}.', ur: 'السلام علیکم، مجھے {name} کے بارے میں معلومات چاہیے۔' },
+  'product.breadcrumb': { en: 'Breadcrumb', ur: 'صفحے کا راستہ' },
+  'product.pricePerPiece': { en: 'Price per piece', ur: 'فی زیور قیمت' },
+  'product.enquirePrice': { en: 'Enquire for a price', ur: 'قیمت معلوم کریں' },
+  'product.goldRateNote': { en: 'Gold rates are a reference. The listed price is for this piece.', ur: 'سونے کا ریٹ حوالہ ہے۔ زیور کی قیمت اوپر درج ہے۔' },
+  'product.selectOption': { en: 'Select an option', ur: 'آپشن منتخب کریں' },
+  'product.soldOut': { en: 'Sold out', ur: 'دستیاب نہیں' },
+  'product.availability': { en: 'Availability', ur: 'دستیابی' },
+  'product.inStock': { en: 'In stock', ur: 'دستیاب ہے' },
+  'product.outOfStock': { en: 'Out of stock', ur: 'دستیاب نہیں' },
+  'product.decreaseQuantity': { en: 'Decrease quantity', ur: 'مقدار کم کریں' },
+  'product.increaseQuantity': { en: 'Increase quantity', ur: 'مقدار بڑھائیں' },
+  'product.askWhatsApp': { en: 'Ask on WhatsApp', ur: 'واٹس ایپ پر پوچھیں' },
+  'product.about': { en: 'About this piece', ur: 'زیور کی تفصیل' },
+  'product.fitTitle': { en: 'Fit and sizing', ur: 'فٹنگ اور سائز' },
+  'product.fitBody': { en: 'For rings, measure the inside diameter of a ring that fits the same finger. For bracelets, measure around your wrist. For necklaces, measure a chain at your preferred length. Send your measurement and unit to the shop to check this piece’s fit.', ur: 'انگوٹھی کے لیے اسی انگلی میں فٹ آنے والی انگوٹھی کا اندرونی قطر ناپیں۔ کڑے کے لیے کلائی کا گھیر اور چین کے لیے اپنی پسند کی لمبائی ناپیں۔ پیمائش کی اکائی کے ساتھ ہمیں بتائیں، ہم اس زیور کا سائز بتا دیں گے۔' },
+  'product.removeWishlist': { en: 'Remove from wishlist', ur: 'پسندیدہ فہرست سے ہٹائیں' },
+
+  // ─── Order receipt ───
+  'receipt.enquiryMessage': { en: 'Could you confirm the status of order {order}?', ur: 'میرا آرڈر نمبر {order} ہے۔ براہ کرم اس کی موجودہ حالت بتا دیں۔' },
+  'receipt.title': { en: 'Your last order receipt', ur: 'آپ کے آخری آرڈر کی رسید' },
+  'receipt.unavailableTitle': { en: 'Order receipt unavailable', ur: 'آرڈر کی رسید دستیاب نہیں' },
+  'receipt.orderNumber': { en: 'Order number', ur: 'آرڈر نمبر' },
+  'receipt.bankNote': { en: 'The shop will review your payment proof and contact you to confirm.', ur: 'ہم آپ کی ادائیگی کی رسید دیکھ کر آرڈر کی تصدیق کریں گے۔' },
+  'receipt.codNote': { en: 'The shop will contact you to confirm. Pay when your order arrives.', ur: 'دکان آرڈر کی تصدیق کے لیے رابطہ کرے گی۔ رقم ڈیلیوری پر ادا کریں۔' },
+  'receipt.unavailableDesc': { en: 'If you already placed an order, contact the shop to confirm its status.', ur: 'اگر آپ نے پہلے آرڈر دیا تھا تو تصدیق کے لیے دکان سے رابطہ کریں۔' },
+  'receipt.ask': { en: 'Ask about this order', ur: 'واٹس ایپ پر آرڈر پوچھیں' },
+
+  // ─── Custom design brief form ───
+  'brief.piecePrompt': { en: 'What are we creating?', ur: 'آپ کیا بنوانا چاہتے ہیں؟' },
+  'brief.occasion': { en: 'Occasion', ur: 'موقع' },
+  'brief.words': { en: 'In your words (optional)', ur: 'اپنے الفاظ میں (اختیاری)' },
+  'brief.wordsPlaceholder': { en: 'My grandmother’s bangle, with my initials…', ur: 'مثلاً میری دادی کا کڑا، میرے نام کے ساتھ…' },
+  'brief.metalKarat': { en: 'Metal & karat', ur: 'دھات اور قیراط' },
+  'brief.gemsPrompt': { en: 'Gemstones (select any)', ur: 'پتھر منتخب کریں' },
+  'brief.budgetRange': { en: 'Budget range', ur: 'بجٹ (روپے)' },
+  'brief.timeline': { en: 'Timeline', ur: 'وقت' },
+  'brief.preferredDate': { en: 'Preferred date', ur: 'مطلوبہ تاریخ' },
+  'brief.sourcing': { en: 'Metal sourcing', ur: 'سونا کہاں سے لیں گے؟' },
+  'brief.nameError': { en: 'Enter 2 to 80 characters.', ur: '۲ سے ۸۰ حروف درج کریں۔' },
+  'brief.cityOptional': { en: 'City (optional)', ur: 'شہر (اختیاری)' },
+  'brief.failed': { en: 'We couldn’t confirm your request. Please retry or ', ur: 'تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں یا ' },
+  'brief.piece': { en: 'Piece', ur: 'زیور' },
+  'brief.metal': { en: 'Metal', ur: 'دھات' },
+  'brief.gems': { en: 'Gemstones', ur: 'پتھر' },
+  'brief.budget': { en: 'Budget', ur: 'بجٹ' },
+
+  // ─── Shared form messages ───
+  'form.phoneError': { en: 'Enter a Pakistani mobile number.', ur: 'درست پاکستانی موبائل نمبر درج کریں۔' },
+  'form.emailError': { en: 'Enter a valid email address.', ur: 'درست ای میل درج کریں۔' },
+  'form.optional': { en: '(optional)', ur: '(اختیاری)' },
+
+  // ─── Checkout ───
+  'checkout.connectionLost': { en: 'Connection lost', ur: 'رابطہ منقطع ہو گیا' },
+  'checkout.connectionLostDesc': { en: 'Please check with the shop before placing the order again.', ur: 'دوبارہ آرڈر کرنے سے پہلے دکان سے تصدیق کریں۔' },
+  'checkout.addressLine2': { en: 'Flat, floor or landmark (optional)', ur: 'فلیٹ، منزل یا قریبی نشانی (اختیاری)' },
+  'checkout.proofRequired': { en: 'Payment proof required', ur: 'ادائیگی کا ثبوت ضروری ہے' },
+  'checkout.bankDetails': { en: 'Contact the shop for bank details', ur: 'بینک کی تفصیلات کے لیے رابطہ کریں' },
+  'checkout.fileTooLarge': { en: 'Choose a file up to {max} MB', ur: 'فائل {max} ایم بی سے زیادہ ہے' },
+  'checkout.checkingPrices': { en: 'Checking current prices…', ur: 'قیمتوں کی تصدیق جاری ہے…' },
+  'checkout.returnToCart': { en: 'Return to cart', ur: 'ٹوکری میں واپس جائیں' },
+  'checkout.priceCheckFailed': { en: 'We could not check current prices. Your cart is still saved.', ur: 'قیمتوں کی تصدیق نہیں ہو سکی۔ آپ کی ٹوکری محفوظ ہے۔' },
+  'checkout.tryAgain': { en: 'Try again', ur: 'دوبارہ کوشش کریں' },
+  'checkout.pricesChanged': { en: 'Prices have changed. Please review the updated total.', ur: 'قیمتیں بدل گئی ہیں۔ براہ کرم نئی رقم چیک کریں۔' },
+  'checkout.previousTotal': { en: 'Previous total', ur: 'پہلے' },
+  'checkout.acceptTotal': { en: 'Accept updated total', ur: 'نئی رقم منظور ہے' },
+  'checkout.contactNote': { en: 'The shop will contact you to confirm your order.', ur: 'دکان آرڈر کی تصدیق کے لیے رابطہ کرے گی۔' },
+
+  // ─── Preview studio composer ───
+  'composer.photoAlt': { en: 'Your photo', ur: 'آپ کی تصویر' },
+  'composer.choosePhoto': { en: 'Choose a photo', ur: 'تصویر منتخب کریں' },
+  'composer.badPhoto': { en: 'Choose a readable JPEG, PNG or WebP up to 12 MB.', ur: 'تصویر نہیں کھل سکی۔ ۱۲ ایم بی تک کی تصویر منتخب کریں۔' },
+  'composer.dragHint': { en: 'Drag the symbol, tap the photo or use the sliders to position it.', ur: 'زیور کو کھینچیں، تصویر پر ٹیپ کریں، یا نیچے سلائیڈر استعمال کریں۔' },
+  'composer.horizontal': { en: 'Horizontal', ur: 'افقی' },
+  'composer.vertical': { en: 'Vertical', ur: 'عمودی' },
+  'composer.changePhoto': { en: 'Change photo', ur: 'تصویر بدلیں' },
+  'composer.removePhoto': { en: 'Remove photo', ur: 'تصویر ہٹائیں' },
+  'composer.requestQuote': { en: 'Request a quote', ur: 'قیمت معلوم کریں' },
+  'composer.askShop': { en: 'Ask the shop by phone or WhatsApp. Your photo stays on this device.', ur: 'فون یا واٹس ایپ پر قیمت پوچھیں۔ تصویر آپ کے آلے پر رہے گی۔' },
+  'composer.pricingEnquiry': { en: 'Please share pricing for {category} designs.', ur: '{category} کی قیمت بتا دیں۔' },
+  'composer.privacyNote': { en: 'Only your contact details and selected category will be sent.', ur: 'صرف منتخب قسم اور رابطے کی معلومات بھیجی جائیں گی۔' },
+  'composer.nameError': { en: 'Enter at least two characters for your name.', ur: 'نام کے کم از کم دو حروف درج کریں۔' },
+  'composer.failed': { en: 'We couldn’t confirm delivery. Please retry or ', ur: 'تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں یا ' },
+
+  // ─── Gold rate display ───
+  'gold.sourceShop': { en: 'Published by the shop', ur: 'دکان کا شائع کردہ ریٹ' },
+  'gold.sourceFeed': { en: 'Automatic feed', ur: 'خودکار فیڈ' },
+  'gold.refresh': { en: 'Refresh rates', ur: 'ریٹ دوبارہ دیکھیں' },
+  'gold.allRates': { en: 'All rates', ur: 'تمام ریٹ' },
+  'gold.note': { en: 'Reference gold rates in PKR. The price for a finished piece is shown on its own page.', ur: 'ریٹ پاکستانی روپے میں ہیں۔ ہر زیور کی قیمت الگ مقرر ہوتی ہے۔' },
+  'gold.unitTola': { en: 'Tola', ur: 'تولہ' },
+  'gold.unit10g': { en: '10 g', ur: '۱۰ گرام' },
+  'gold.unitGram': { en: '1 g', ur: 'گرام' },
+  // ur: needs native review
+  'gold.timeZone': { en: 'PKT', ur: 'پاکستانی وقت' },
+  // ur: needs native review
+  'checkout.nameError': { en: 'Enter your name (2 to 120 characters).', ur: 'اپنا نام درج کریں (۲ سے ۱۲۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.line1Error': { en: 'Enter your address (3 to 200 characters).', ur: 'اپنا پتہ درج کریں (۳ سے ۲۰۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.cityError': { en: 'Enter your city (2 to 80 characters).', ur: 'اپنا شہر درج کریں (۲ سے ۸۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.provinceError': { en: 'Enter your province (2 to 80 characters).', ur: 'اپنا صوبہ درج کریں (۲ سے ۸۰ حروف)۔' },
+  // ur: needs native review
+  'checkout.tooLongError': { en: 'This text is too long. Please shorten it.', ur: 'یہ تحریر بہت لمبی ہے۔ براہ کرم مختصر کریں۔' },
+  // ur: needs native review
+  'checkout.itemSingular': { en: 'item', ur: 'چیز' },
+  // ur: needs native review
+  'brief.needPiece': { en: 'Choose a piece type to continue.', ur: 'آگے بڑھنے کے لیے زیور کی قسم منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needMetal': { en: 'Choose a metal to continue.', ur: 'آگے بڑھنے کے لیے دھات منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needBudget': { en: 'Choose a budget range to continue.', ur: 'آگے بڑھنے کے لیے بجٹ منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needTimeline': { en: 'Choose a timeline to continue.', ur: 'آگے بڑھنے کے لیے وقت منتخب کریں۔' },
+  // ur: needs native review
+  'brief.needDate': { en: 'Pick your preferred date to continue.', ur: 'آگے بڑھنے کے لیے تاریخ منتخب کریں۔' },
+  // ur: needs native review
+  'about.ledBy': { en: 'Led by', ur: 'زیرِ قیادت' },
+  // ur: needs native review
 } as const
 
 export type TKey = keyof typeof translations

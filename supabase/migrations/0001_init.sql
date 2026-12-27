@@ -1,3 +1,5 @@
+set check_function_bodies = off;
+
 -- ============================================================================
 -- Al-Wahab Jewellers — initial schema (migration 0001)
 -- Stack: Supabase (Postgres + Auth + Storage). Money in PKR as numeric.

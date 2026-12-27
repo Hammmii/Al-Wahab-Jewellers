@@ -251,6 +251,54 @@ export type Database = {
           },
         ]
       }
+      order_status_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          order_id: string
+          payment_status: Database['public']['Enums']['payment_status']
+          previous_payment_status: Database['public']['Enums']['payment_status']
+          previous_status: Database['public']['Enums']['order_status']
+          status: Database['public']['Enums']['order_status']
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          order_id: string
+          payment_status: Database['public']['Enums']['payment_status']
+          previous_payment_status: Database['public']['Enums']['payment_status']
+          previous_status: Database['public']['Enums']['order_status']
+          status: Database['public']['Enums']['order_status']
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          order_id?: string
+          payment_status?: Database['public']['Enums']['payment_status']
+          previous_payment_status?: Database['public']['Enums']['payment_status']
+          previous_status?: Database['public']['Enums']['order_status']
+          status?: Database['public']['Enums']['order_status']
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'order_status_events_actor_id_fkey'
+            columns: ['actor_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'order_status_events_order_id_fkey'
+            columns: ['order_id']
+            isOneToOne: false
+            referencedRelation: 'orders'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       orders: {
         Row: {
           address: Json
@@ -543,6 +591,16 @@ export type Database = {
       }
     }
     Functions: {
+      update_order_workflow: {
+        Args: {
+          p_order_id: string
+          p_actor_id: string
+          p_expected_updated_at: string
+          p_status: Database['public']['Enums']['order_status']
+          p_payment_status: Database['public']['Enums']['payment_status']
+        }
+        Returns: undefined
+      }
       create_order: {
         Args: {
           p_payment_method: Database['public']['Enums']['payment_method']

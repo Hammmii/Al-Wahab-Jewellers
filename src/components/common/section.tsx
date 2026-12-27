@@ -4,7 +4,7 @@ import { Container } from './container'
 
 const SPACING = {
   tight: 'py-10 md:py-14',
-  default: 'py-14 md:py-24',
+  default: 'py-10 md:py-16',
   loose: 'py-20 md:py-32',
   none: '',
 }

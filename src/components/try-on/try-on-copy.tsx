@@ -10,7 +10,7 @@ import { IconPurity, IconCertificate, IconLocation } from '@/components/icons'
 export function TryOnHero() {
   const t = useT()
   return (
-    <section className="bg-hero-pattern relative flex min-h-[60vh] items-center overflow-hidden">
+    <section className="bg-hero-pattern relative flex py-10 md:py-14 items-center overflow-hidden">
       <div className="container relative z-10 px-4 text-center">
         <Reveal y={16}>
           <span className="text-xs font-medium uppercase tracking-luxury text-primary/80">{t('tryon.eyebrow')}</span>
@@ -29,7 +29,7 @@ export function TryOnHero() {
 export function TryOnHonest() {
   const t = useT()
   return (
-    <Section className="bg-card/30">
+    <Section container={false} className="bg-card/30">
       <Container className="grid gap-10 md:grid-cols-2">
         <Reveal>
           <SectionHeading align="left" eyebrow={t('tryon.honestEyebrow')} title={t('tryon.honestTitle')} />
@@ -54,7 +54,7 @@ export function TryOnHonest() {
 export function TryOnRealCta() {
   const t = useT()
   return (
-    <Section>
+    <Section container={false}>
       <Container className="max-w-2xl text-center">
         <Reveal>
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-primary">
@@ -96,16 +96,5 @@ export function TryOnTrust() {
         ))}
       </Container>
     </div>
-  )
-}
-
-export function TryOnComposerHeading() {
-  const t = useT()
-  return (
-    <SectionHeading
-      eyebrow={t('tryon.composerEyebrow')}
-      title={t('tryon.composerTitle')}
-      subtitle={t('tryon.composerSub')}
-    />
   )
 }

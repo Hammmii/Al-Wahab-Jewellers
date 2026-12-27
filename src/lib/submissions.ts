@@ -34,6 +34,9 @@ const dbConfigured = () =>
   !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
   !!process.env.SUPABASE_SERVICE_ROLE_KEY
 
+/** True when enquiries are saved to the database (server-side check only). */
+export const submissionsStored = dbConfigured
+
 const toNumber = (value?: string): number | undefined => {
   if (!value) return undefined
   const n = Number(value)

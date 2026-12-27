@@ -64,5 +64,6 @@ export function primaryImage(product: Product): ProductImage | null {
 /** Convenience: the lowest-priced variant (the "from" price). */
 export function fromPrice(product: Product): number | null {
   if (product.variants.length === 0) return null
-  return Math.min(...product.variants.map((v) => v.price))
+  const available = product.variants.filter(v => v.stock > 0)
+  return Math.min(...(available.length ? available : product.variants).map(v => v.price))
 }

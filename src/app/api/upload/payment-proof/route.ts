@@ -1,10 +1,10 @@
+import { PAYMENT_PROOF_MAX_BYTES, PAYMENT_PROOF_MAX_MB } from '@/lib/payment-proof'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { isSupabaseConfigured } from '@/lib/supabase/configured'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
-const MAX_SIZE = 5 * 1024 * 1024 // 5 MB
 
 /**
  * Anonymous-safe payment proof upload.
@@ -50,9 +50,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (file.size > MAX_SIZE) {
+    if (file.size > PAYMENT_PROOF_MAX_BYTES) {
       return NextResponse.json(
-        { success: false, error: 'too_large', message: 'File size must be 5 MB or less.' },
+        { success: false, error: 'too_large', message: `File size must be ${PAYMENT_PROOF_MAX_MB} MB or less.` },
         { status: 400 },
       )
     }

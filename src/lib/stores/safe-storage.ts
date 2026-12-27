@@ -20,23 +20,29 @@ function realLocalStorage(): Storage | null {
   }
 }
 
-export function createSafeJSONStorage<S>(): PersistStorage<S> | undefined {
+export function createSafeJSONStorage<S>(): PersistStorage<S> {
   return {
     getItem: (name): StorageValue<S> | null => {
-      const ls = realLocalStorage()
-      if (!ls) return null
-      const str = ls.getItem(name)
-      return str ? (JSON.parse(str) as StorageValue<S>) : null
+      try {
+        const saved = realLocalStorage()?.getItem(name)
+        return saved ? (JSON.parse(saved) as StorageValue<S>) : null
+      } catch {
+        return null
+      }
     },
     setItem: (name, value): void => {
-      const ls = realLocalStorage()
-      if (!ls) return
-      ls.setItem(name, JSON.stringify(value))
+      try {
+        realLocalStorage()?.setItem(name, JSON.stringify(value))
+      } catch {
+        // Keep the in-memory cart available when persistence is blocked or full.
+      }
     },
     removeItem: (name): void => {
-      const ls = realLocalStorage()
-      if (!ls) return
-      ls.removeItem(name)
+      try {
+        realLocalStorage()?.removeItem(name)
+      } catch {
+        // Removing the persisted value is best effort.
+      }
     },
   }
 }
