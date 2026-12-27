@@ -199,7 +199,7 @@ export const translations = {
   'custom.q2': { en: 'Can I use my own gold or stones?', ur: 'کیا میں اپنا سونا یا پتھر لے سکتا ہوں؟' },
   'custom.a2': { en: 'Yes. You can exchange old jewellery toward your piece, or set stones you already own. We weigh and value them honestly.', ur: 'جی ہاں۔ آپ پرانا زیور اپنے نئے زیور میں شامل کر سکتے ہیں، یا اپنے پتھر جڑوا سکتے ہیں۔ ہم ایمانداری سے وزن اور قیمت بتائیں گے۔' },
   'custom.q3': { en: 'Is there an advance?', ur: 'کیا پیشگی رقم لگتی ہے؟' },
-  'custom.a3': { en: 'Usually a 25–30% advance to begin, balance on delivery. It is fully refundable until the wax approval.', ur: 'عام طور پر شروع میں 25 سے 30 فیصد اگلاں، باقی ڈیلیوری پر۔ موم کی منظوری تک یہ پوری واپس ہو سکتی ہے۔' },
+  'custom.a3': { en: 'The shop confirms the advance and payment terms with you before any work begins.', ur: 'کام شروع ہونے سے پہلے دکان آپ کے ساتھ ایڈوانس اور ادائیگی کی شرائط کی تصدیق کرتی ہے۔' },
   'custom.q4': { en: 'Is my design confidential?', ur: 'کیا میرا ڈیزائن خفیہ رہے گا؟' },
   'custom.a4': { en: 'Always. Your design is yours; we will not make it for anyone else.', ur: 'ہمیشہ۔ آپ کا ڈیزائن صرف آپ کا ہے؛ ہم اسے کسی اور کے لیے نہیں بنائیں گے۔' },
 
@@ -230,16 +230,16 @@ export const translations = {
   // About
   'about.title': { en: 'A Family of Goldsmiths', ur: 'سوناروں کا خاندان' },
   'about.eyebrow': { en: 'Our Story', ur: 'ہماری کہانی' },
-  'about.intro': { en: 'Al-Wahab Jewellers is a family-run shop in Multan’s Sarafa Bazar, led by Sikandar Hayat, who has worked in gold for more than 30 years.', ur: 'الوہاب جیولرز ملتان کے سرافہ بازار میں ایک خاندانی دکان ہے، جس کی قیادت سکندر حیات کر رہے ہیں، جو سونے کے کام میں 30 سال سے زیادہ کا تجربہ رکھتے ہیں۔' },
+  'about.intro': { en: 'Al-Wahab Jewellers is a family-run shop in Multan’s Sarafa Bazar, led by Sikandar Hayat, who works in gold.', ur: 'الوہاب جیولرز ملتان کے سرافہ بازار میں ایک خاندانی دکان ہے، جس کی قیادت سکندر حیات کر رہے ہیں، جو سونے کے کام سے وابستہ ہیں۔' },
   'about.storyEyebrow': { en: 'What we do', ur: 'ہم کیا کرتے ہیں' },
   'about.storyTitle': { en: 'Gold, honestly made', ur: 'خالص سونا، ایمانداری سے بنا' },
-  'about.storyP1': { en: 'Led by Sikandar Hayat, we work only in genuine gold. Every piece is weighed, stamped for purity, and finished by hand. With more than 30 years in the trade, the result is jewellery meant to be worn, loved, and passed on.', ur: 'سکندر حیات کی زیر نگرانی، ہم صرف خالص سونے میں کام کرتے ہیں۔ ہر زیور کا وزن کیا جاتا ہے، پاکیزگی کے لیے مہر لگائی جاتی ہے، اور ہاتھ سے تیار کیا جاتا ہے۔ 30 سال سے زیادہ کے تجربے کے ساتھ، نتیجہ ایسا زیور ہے جسے پہنا، پسند کیا اور آگے منتقل کیا جا سکے۔' },
+  'about.storyP1': { en: 'Led by Sikandar Hayat, we work only in genuine gold. Every piece is weighed, stamped for purity, and finished by hand. The result is jewellery meant to be worn, loved, and passed on.', ur: 'سکندر حیات کی زیر نگرانی، ہم صرف خالص سونے میں کام کرتے ہیں۔ ہر زیور کا وزن کیا جاتا ہے، پاکیزگی کے لیے مہر لگائی جاتی ہے، اور ہاتھ سے تیار کیا جاتا ہے۔ نتیجہ ایسا زیور ہے جسے پہنا، پسند کیا اور آگے منتقل کیا جا سکے۔' },
   'about.valuesEyebrow': { en: 'What we stand for', ur: 'ہماری اقدار' },
   'about.valuesTitle': { en: 'Our Promise', ur: 'ہمارا وعدہ' },
   'about.v1Title': { en: 'Honest Metal', ur: 'خالص دھات' },
   'about.v1Body': { en: 'Every piece is genuine gold, weighed and purity-stamped. Never plated, never short.', ur: 'ہر زیور خالص سونے کا ہے، وزن اور پاکیزگی کے ساتھ مہر شدہ۔ نہ سہی جھلی والا، نہ کم وزن۔' },
   'about.v2Title': { en: 'Authenticated', ur: 'تصدیق شدہ' },
-  'about.v2Body': { en: 'Each purchase comes with a certificate of authenticity, so you know exactly what you’re buying.', ur: 'ہر خریداری کے ساتھ تصدیق نامہ ملتا ہے، تاکہ آپ جان سکیں کہ آپ کیا خرید رہے ہیں۔' },
+  'about.v2Body': { en: 'Every piece is weighed and stamped for purity, so you know exactly what you’re buying.', ur: 'ہر زیور کا وزن کیا جاتا ہے اور پاکیزگی کی مہر لگائی جاتی ہے، تاکہ آپ جان سکیں کہ آپ کیا خرید رہے ہیں۔' },
   'about.v3Title': { en: 'Made by Hand', ur: 'ہاتھ سے بنا' },
   'about.v3Body': { en: 'We finish every piece by hand, blending traditional craft with thoughtful design.', ur: 'ہم ہر زیور کو ہاتھ سے تیار کرتے ہیں، پرانے طریقوں اور سوچے سمجھے ڈیزائن کے ساتھ۔' },
   'about.v4Title': { en: 'Rooted in Multan', ur: 'ملتان کا حصہ' },
@@ -479,7 +479,6 @@ export const translations = {
   // ur: needs native review
   'about.ledBy': { en: 'Led by', ur: 'زیرِ قیادت' },
   // ur: needs native review
-  'about.experience': { en: '{experience} in gold jewellery', ur: 'سونے کے زیورات میں {years} سال سے زیادہ' },
 } as const
 
 export type TKey = keyof typeof translations

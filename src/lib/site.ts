@@ -26,7 +26,6 @@ export const siteConfig = {
   whatsapp: '03009631161',
   owner: {
     name: 'Sikandar Hayat',
-    experience: '30+ years',
   },
   contacts: [
     { name: 'Sikandar Hayat', phone: '03009631161' },
