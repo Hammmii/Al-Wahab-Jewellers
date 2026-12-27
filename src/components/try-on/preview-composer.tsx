@@ -24,7 +24,7 @@ const CATEGORIES: { id: Category; label: string; Icon: typeof IconRing }[] = [
  * positions/scales a jewellery glyph on it to visualise scale and style.
  * No detection is claimed — this is a simple, transparent visualisation tool.
  */
-export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
+export function PreviewComposer({ formEnabled }: { formEnabled: boolean }) {
   const { rtl, t } = useLang()
   const [badPhoto, setBadPhoto] = useState(false)
   const [error, setError] = useState('')
@@ -204,7 +204,7 @@ export function PreviewComposer({ emailEnabled }: { emailEnabled: boolean }) {
         )}
       </div>
 
-      {!emailEnabled ? (
+      {!formEnabled ? (
         <div className="surface-card h-fit space-y-5 rounded-xl p-5 text-center lg:col-span-2">
           <h2 className="font-headline text-2xl">{t('composer.requestQuote')}</h2>
           <p className="text-primary">{t(`cat.${category}`)}</p>

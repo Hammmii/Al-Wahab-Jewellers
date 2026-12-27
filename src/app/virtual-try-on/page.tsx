@@ -1,4 +1,5 @@
 import { publicMetadata } from '@/lib/public-metadata'
+import { submissionsStored } from '@/lib/submissions'
 import { Section } from '@/components/common'
 import { PreviewComposer } from '@/components/try-on/preview-composer'
 import {
@@ -20,7 +21,7 @@ export default function VirtualTryOnPage() {
       <TryOnHero />
 
       <Section spacing="tight">
-        <PreviewComposer emailEnabled={Boolean(process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL)} />
+        <PreviewComposer formEnabled={submissionsStored() || Boolean(process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL)} />
       </Section>
 
       <TryOnTrust />
