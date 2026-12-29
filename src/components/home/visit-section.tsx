@@ -1,11 +1,11 @@
 'use client'
 
-import { ArrowUpRight, MapPin, MessageCircle } from 'lucide-react'
 import { useLang } from '@/lib/i18n/language-context'
 import { phoneE164 } from '@/lib/format'
 import { siteConfig } from '@/lib/site'
 import { Section } from '@/components/common'
 import { Button } from '@/components/ui/button'
+import { IconArrowUpRight, IconLocation, IconWhatsApp } from '@/components/icons'
 
 export function VisitSection() {
   const { t, rtl } = useLang()
@@ -21,7 +21,7 @@ export function VisitSection() {
             {rtl ? 'ملتان میں ہماری دکان پر آئیں' : 'Visit our shop in Multan'}
           </h2>
           <p className="mt-3 flex items-center gap-2 text-primary">
-            <MapPin className="size-4 shrink-0" aria-hidden="true" /> {t('trust.location')}
+            <IconLocation className="size-4 shrink-0" aria-hidden="true" /> {t('trust.location')}
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
             {rtl
@@ -32,12 +32,12 @@ export function VisitSection() {
         <div className="flex flex-wrap gap-3">
           <Button asChild>
             <a href={directions} target="_blank" rel="noopener noreferrer">
-              {rtl ? 'راستہ دیکھیں' : 'Get directions'} <ArrowUpRight className="rtl:-scale-x-100" aria-hidden="true" />
+              {rtl ? 'راستہ دیکھیں' : 'Get directions'} <IconArrowUpRight className="rtl:-scale-x-100" aria-hidden="true" />
             </a>
           </Button>
           <Button asChild variant="outline">
             <a href={message} target="_blank" rel="noopener noreferrer">
-              <MessageCircle aria-hidden="true" /> {rtl ? 'واٹس ایپ' : 'WhatsApp'}
+              <IconWhatsApp aria-hidden="true" /> {rtl ? 'واٹس ایپ' : 'WhatsApp'}
             </a>
           </Button>
         </div>

@@ -1,9 +1,9 @@
 'use client'
 
-import { MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useLang } from '@/lib/i18n/language-context'
 import { siteConfig } from '@/lib/site'
 import { phoneE164, formatPhoneDisplay } from '@/lib/format'
+import { IconLocation, IconWhatsApp, IconPhone } from '@/components/icons'
 
 export function ContactHeading() {
   const { t, rtl } = useLang()
@@ -13,10 +13,10 @@ export function ContactHeading() {
       <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">{t('contact.subtitle')}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-3 md:hidden">
         <a href={`tel:${phoneE164(siteConfig.phone)}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-primary">
-          <Phone aria-hidden className="size-4" />{rtl ? 'فون' : 'Call'}
+          <IconPhone aria-hidden className="size-4" />{rtl ? 'فون' : 'Call'}
         </a>
         <a href="#showroom" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-primary">
-          <MapPin aria-hidden className="size-4" />{t('contact.showroom')}
+          <IconLocation aria-hidden className="size-4" />{t('contact.showroom')}
         </a>
       </div>
     </div>
@@ -29,7 +29,7 @@ export function ContactSidebar() {
     <div id="showroom" className="scroll-mt-20 space-y-4">
       <div className="surface-card flex items-start gap-4 rounded-xl p-4 lg:p-6">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-primary text-xl">
-          <MapPin aria-hidden className="size-5" />
+          <IconLocation aria-hidden className="size-5" />
         </span>
         <div>
           <h2 className="font-headline text-lg text-foreground">{t('contact.showroom')}</h2>
@@ -66,7 +66,7 @@ export function ContactSidebar() {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary/40 text-primary hover:bg-primary/10"
           >
-            <MessageCircle aria-hidden className="size-4" />
+            <IconWhatsApp aria-hidden className="size-4" />
             {rtl ? 'واٹس ایپ پر رابطہ کریں' : 'Message us on WhatsApp'}
           </a>
         </p>

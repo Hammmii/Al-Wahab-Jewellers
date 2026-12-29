@@ -2,9 +2,9 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { useLang } from '@/lib/i18n/language-context'
 import { Button } from '@/components/ui/button'
+import { IconArrowRight } from '@/components/icons'
 
 export function Hero() {
   const { rtl, t } = useLang()
@@ -43,7 +43,7 @@ export function Hero() {
         <div className="mt-7 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
           <Button asChild size="lg" className="px-5">
             <Link href="/collections">
-              {t('cta.explore')} <ArrowRight className="rtl:rotate-180" />
+              {t('cta.explore')} <IconArrowRight className="rtl:rotate-180" />
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="border-primary/50 bg-background/50 px-5">
