@@ -1,6 +1,5 @@
 'use client'
 
-import { RefreshCw, ChevronDown } from 'lucide-react'
 import { GoldRateProvider, useGoldRates } from '@/context/GoldRateContext'
 import { KARATS, rateFor, type GoldRate } from '@/lib/gold-rates'
 import { formatPKR } from '@/lib/format'
@@ -9,6 +8,7 @@ import type { TKey } from '@/lib/i18n/translations'
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { IconRefresh, IconChevronDown } from '@/components/icons'
 
 const pakistanTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Karachi',
@@ -78,7 +78,7 @@ function GoldRates({ variant = 'default', className }: Props) {
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="ghost" className="px-2 text-primary">
-                {variant === 'compact' ? t('gold.title') : t('gold.allRates')} <ChevronDown />
+                {variant === 'compact' ? t('gold.title') : t('gold.allRates')} <IconChevronDown />
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -109,13 +109,13 @@ function GoldRates({ variant = 'default', className }: Props) {
                 </div>
               ))}
               <Button variant="outline" onClick={refresh} disabled={isLoading}>
-                <RefreshCw className={isLoading ? 'animate-spin' : ''} /> {refreshLabel}
+                <IconRefresh className={isLoading ? 'animate-spin' : ''} /> {refreshLabel}
               </Button>
             </DialogContent>
           </Dialog>
         ) : (
           <Button variant="ghost" size="icon" aria-label={refreshLabel} disabled={isLoading} onClick={refresh}>
-            <RefreshCw className={isLoading ? 'animate-spin' : ''} />
+            <IconRefresh className={isLoading ? 'animate-spin' : ''} />
           </Button>
         )}
       </div>

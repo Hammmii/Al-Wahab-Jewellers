@@ -2,7 +2,6 @@
 
 import { useId, useState } from 'react'
 import Link from 'next/link'
-import { ChevronDown, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useHydrated } from '@/lib/stores/use-hydrated'
 import { publicImageUrl } from '@/lib/storage'
@@ -13,7 +12,7 @@ import { ProductGallery } from './product-gallery'
 import { useCart, useWishlist } from '@/lib/stores/cart-wishlist-stores'
 import { useToast } from '@/hooks/use-toast'
 import { formatGrams, phoneE164 } from '@/lib/format'
-import { IconCart, IconHeart } from '@/components/icons'
+import { IconCart, IconChevronDown, IconHeart, IconWhatsApp } from '@/components/icons'
 import { siteConfig } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { useLang } from '@/lib/i18n/language-context'
@@ -254,7 +253,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
             ) : (
               <Button asChild size="lg" className="px-4">
                 <a href={enquiryUrl} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle aria-hidden="true" /> {t('product.askWhatsApp')}
+                  <IconWhatsApp aria-hidden="true" /> {t('product.askWhatsApp')}
                 </a>
               </Button>
             )}
@@ -276,7 +275,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
           {(remaining > 0 || inCart > 0) && (
             <Button asChild variant="link" className="mt-2 px-0">
               <a href={enquiryUrl} target="_blank" rel="noopener noreferrer">
-                <MessageCircle aria-hidden="true" /> {t('product.askWhatsApp')}
+                <IconWhatsApp aria-hidden="true" /> {t('product.askWhatsApp')}
               </a>
             </Button>
           )}
@@ -286,7 +285,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
               <details className="group border-b border-border py-1">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                   {t('product.about')}
-                  <ChevronDown
+                  <IconChevronDown
                     aria-hidden="true"
                     className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none"
                   />
@@ -299,7 +298,7 @@ export function ProductDetail({ product, initialPurity }: { product: Product; in
             <details className="group border-b border-border py-1">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 {t('product.fitTitle')}
-                <ChevronDown
+                <IconChevronDown
                   aria-hidden="true"
                   className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none"
                 />

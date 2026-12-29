@@ -2,11 +2,11 @@
 
 import { useId } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { SlidersHorizontal } from 'lucide-react'
 import { KARATS } from '@/lib/gold-rates'
 import { fromPrice, type Product } from '@/lib/domain'
 import { ProductCard } from '@/components/products/ProductCard'
 import { useLang } from '@/lib/i18n/language-context'
+import { IconSliders } from '@/components/icons'
 
 export function ProductGrid({ products }: { products: Product[] }) {
   const { rtl } = useLang()
@@ -52,7 +52,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
       <section aria-label={rtl ? 'زیورات کی چھانٹی' : 'Filter jewellery'} className="mb-7 border-y border-border py-4">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-            <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
+            <IconSliders className="size-4 text-primary" aria-hidden="true" />
             {rtl ? `${matches.length} زیورات` : `${matches.length} ${matches.length === 1 ? 'piece' : 'pieces'}`}
           </p>
           {(purity || available || sort === 'low' || sort === 'high') && (

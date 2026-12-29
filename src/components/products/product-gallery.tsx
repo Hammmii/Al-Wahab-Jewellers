@@ -1,7 +1,6 @@
 'use client'
 
 import { useLang } from '@/lib/i18n/language-context'
-import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import Image from 'next/image'
 import { useReducedMotion } from 'motion/react'
@@ -9,6 +8,7 @@ import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch'
 import { cn } from '@/lib/utils'
 import { publicImageUrl } from '@/lib/storage'
 import type { ProductImage } from '@/lib/domain'
+import { IconZoomIn, IconZoomOut, IconReset } from '@/components/icons'
 
 export function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
   const { rtl } = useLang()
@@ -69,7 +69,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                   onClick={() => zoomOut(0.5, motionDuration)}
                   className="grid size-11 place-items-center rounded-full hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  <ZoomOut aria-hidden="true" size={19} />
+                  <IconZoomOut aria-hidden="true" className="h-5 w-5" />
                 </button>
                 <button
                   type="button"
@@ -77,7 +77,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                   onClick={() => resetTransform(motionDuration)}
                   className="grid size-11 place-items-center rounded-full hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  <RotateCcw aria-hidden="true" size={18} />
+                  <IconReset aria-hidden="true" className="h-5 w-5" />
                 </button>
                 <button
                   type="button"
@@ -85,7 +85,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                   onClick={() => zoomIn(0.5, motionDuration)}
                   className="grid size-11 place-items-center rounded-full hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  <ZoomIn aria-hidden="true" size={19} />
+                  <IconZoomIn aria-hidden="true" className="h-5 w-5" />
                 </button>
               </div>
             </>
